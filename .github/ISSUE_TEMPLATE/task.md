@@ -6,7 +6,15 @@ labels: ''
 assignees: ''
 ---
 
-**Owner:** (one accountable human: Kevin, Ethan, Cheyenne or Myles)
+**Owner:** (one accountable human: Kevin, Ethan, Cheyenne or Myles — the folder owner, see docs/harness/ORCHESTRATOR.md §2)
+
+**Requested by:** (who asked for this work; can be someone other than the Owner)
+
+**Difficulty (Owner sets):** (D1 Easy · D2 Medium · D3 Hard · D4 Too big — see docs/harness/ORCHESTRATOR.md §3; D4 must be split before it is Ready)
+
+**Agent setup:** (tool + model tier from ORCHESTRATOR.md §4, e.g. "Claude Code, most capable tier")
+
+**Reviewer:** (from SPEC.md "Reviewer routing"; D3 needs the domain owner and a second reviewer)
 
 **Phase:** (0–7, from docs/harness/BUILD_PHASES.md)
 

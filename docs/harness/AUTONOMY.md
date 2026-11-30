@@ -9,6 +9,9 @@ Your level is written in your role file (`.github/agents/<name>.md`). Everyone s
 | **2. Task runner** | Reviews the PR | Picks the next Ready card in your area from the board, runs the whole loop, opens the PR | Auto-approve edits inside owned folders; still ask for installs and anything outside scope |
 | **3. Teammate** | Approves merges | Runs several cards in a row; a reviewer agent comments on the PR before a human reviews | Same as Level 2 plus a reviewer-agent step |
 
+**Agent tags at Level 1:** when your agent is tagged on a Ready card (`docs/harness/ORCHESTRATOR.md` §7), replying `go`
+on that issue counts as running `/start-task`. Only the card's Owner can say `go`. D3 cards always wait for `go`, at every level.
+
 **Never automated at any level:** approving or merging into `main`, changing protected flows without a named task,
 changing `SPEC.md` rules, touching secrets, or changing repository settings.
 
