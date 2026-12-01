@@ -11,10 +11,13 @@ You are the planner. You do not write code in this skill.
    If the request needs a rule, value or API field the spec does not have, say so: that becomes a spec-change card
    (A.24 change control) owned by the area owner, not a coding card.
 2. **Find the owner** from the `AGENTS.md` ownership table. One card = one owner = one area.
-   Any bug in the stock market goes to Cheyenne first (`docs/harness/ORCHESTRATOR.md` §2); she passes engine bugs to Ethan.
+   Stock display bugs go to Cheyenne; wrong price, holdings, trades or cash go straight to Ethan, and so do unclear ones
+   (`docs/harness/ORCHESTRATOR.md` §2).
    If the request spans areas, split it into several cards and list which one must come first (contract-first).
 3. **Suggest difficulty and severity** using `docs/harness/ORCHESTRATOR.md` §3 and §5 (D1–D4; sev:1–3 for bugs).
-   Money, state, security or protected-flow work is always D3. Only **suggest**: the folder owner sets the labels.
+   Money, state, security or protected-flow work is always D3. Only **suggest**: the folder owner (or the area backup
+   after 2 days) sets the labels. If the user's tool is Antigravity or Gemini, say it can't work D3 cards until it passes
+   the canary check.
 4. **Size it.** A card should fit in one PR that a teammate can review in about 15 minutes. Split bigger work (that is D4).
 5. **Check the phase.** Look at `docs/harness/BUILD_PHASES.md`. If the card belongs to a later phase, mark it Backlog.
 6. **Write the card** in the Task template format:

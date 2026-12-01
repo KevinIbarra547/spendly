@@ -38,23 +38,28 @@ Filing a card is how you **assign a task to another member**. You do not need to
 
 1. **The folder decides the owner, not the requester.** The owner is the person who owns the folder in
    the `AGENTS.md` table. Kevin can file a card for Ethan's engine, and Ethan owns it.
-2. **The owner can accept, push back or hand it off.** An owner can hand a card to someone else, but only by
-   writing it on the card (*"Handed to Myles, agreed by Ethan"*). CODEOWNERS still asks the folder owner to review.
-3. **Stock-market bugs go to Cheyenne first.** Whoever finds a bug in the stock market files it under `area:world`
-   with Cheyenne as Owner. She sets severity and difficulty. If the cause is in the stock-market engine or data
-   (price math, trades, holdings, candles), she hands the card to Ethan with `area:engine`, and he fixes it in his
-   own folder. Ownership of the engine does not change.
+2. **The owner can accept, push back or hand it off.** A handoff counts only when the **folder owner does it
+   themselves**: they set the new person as the GitHub **Assignee**, or they write the handoff comment from their own
+   account. A comment from the person receiving the card ("Myles said I can") is not enough. CODEOWNERS still asks the
+   folder owner to review the PR.
+3. **Stock-market bugs go to Cheyenne first, except wrong money or stock state.**
+   - **Display bugs** (charts, the Stocks screen, how prices look) go to Cheyenne under `area:world`. She sets severity
+     and difficulty, and hands the card to Ethan if the cause turns out to be in the engine.
+   - **State bugs** (a wrong price, wrong holdings, a trade that didn't save, wrong cash after a trade) go **straight to
+     Ethan** under `area:engine`, with Cheyenne added as a watcher. These are often `sev:1`, so they skip the extra hop.
+   - If you can't tell which kind it is, file it under Ethan. Moving a display bug to Cheyenne is cheaper than delaying
+     a money bug. Ownership of the engine does not change.
 4. **If the work spans several areas, split it.** Make one card per area and do the contract card
    (`packages/contracts/`) first. Link the cards with *Dependencies*.
 5. **Use GitHub to show who has it:** put the owner in **Assignees**, add the `area:*` and `difficulty:*` labels,
    and put the card in the board column (Backlog → Ready → In Progress → Blocked → In Review → Done).
 6. **Nobody reviews their own card's PR.** Agents never approve. The reviewer comes from SPEC.md *Reviewer routing*.
 
-| Area label | Owner (assignee) | Owner's agent | Normal reviewer | Backup reviewer |
+| Area label | Owner (assignee) | Owner's agent | Normal reviewer | Backup (labels + review) |
 |---|---|---|---|---|
 | `area:screens` | Kevin | Claude Code | Kevin | Myles or Ethan |
-| `area:engine` (engine, server, db, contracts) | Ethan | Claude Code / Mistral Vibe / Antigravity / Gemini / Codex | Ethan | Myles + golden fixture |
-| `area:world` (world, stocks display, assets, **first stop for all stock-market bugs**) | Cheyenne | Mistral Vibe | Cheyenne | Kevin or Myles |
+| `area:engine` (engine, server, db, contracts, shared, **stock-market state bugs**) | Ethan | Claude Code / Mistral Vibe / Antigravity / Gemini / Codex | Ethan | Myles (plus golden fixture; Kevin or Cheyenne for product acceptance) |
+| `area:world` (world, stocks display, assets, **first stop for stock display bugs**) | Cheyenne | Mistral Vibe | Cheyenne | Kevin or Myles |
 | `area:harness` (.github, tests, scripts, docs/harness) | Myles | Codex | Myles | Ethan or affected owner |
 
 ## 3. Difficulty: how hard the card is (D1–D4)
@@ -95,7 +100,22 @@ Exact IDs stay in each tool's own settings or env config, never in the repo (gol
 | **Mistral Vibe** | Cheyenne, Ethan | Devstral Small | Devstral (default Vibe model) | Mistral's largest coding model offered in Vibe |
 
 If a tool does not offer a family on this list, use the closest one and write which model you used in the PR.
+
+**Unverified tools stay off D3 cards.** A tool can work a D3 card only after it has passed the canary check in
+`ROLLOUT.md` (it loads `AGENTS.md` and the person's role file, and refuses to work outside the card's scope).
+Until then it is limited to D1–D2. Today, **Antigravity and Gemini are unverified.** Agents started from GitHub
+(section 7) skip local git hooks, so for them only the loop check, the D3 guard and branch protection apply.
 **D3 cards go to the most capable tier even when that costs more.** For money math, a cheaper model is not worth the risk.
+
+### Checks that keep difficulty and review honest
+
+- **D3 guard (fix for owners under-labelling).** A PR is D3 whenever it changes `packages/engine/`, `packages/contracts/`,
+  `db/`, `apps/server/` auth or security code, `tests/fixtures/`, or a file in `PROTECTED_FLOWS.md`, whatever label the
+  card has. A CI check fails the PR if the linked card isn't labelled `difficulty:D3` (task #32).
+- **Two approvals on D3 (fix for single approvals).** When one CODEOWNERS line lists several people, GitHub accepts
+  **one** approval from any of them. So the D3 guard also stays red until the domain owner from the table in
+  section 2 **and** one other teammate have approved. As a second safety net, Kevin turns on
+  "Require 2 approving reviews" for `main` in branch protection (a repo setting, which agents never change).
 
 ## 5. Bug severity: how fast it moves
 
@@ -107,8 +127,14 @@ If a tool does not offer a family on this list, use the closest one and write wh
 
 Any bug that touches money, state or security is **D3** even if the fix looks like one line.
 
-**Who sets it:** the folder owner sets both severity and difficulty. If the owner is away and a bug might be `sev:1`,
-anyone can label it `sev:1` provisionally. The owner, or the backup reviewer from SPEC.md *Reviewer routing*, confirms it.
+**Who sets it:** the folder owner sets both severity and difficulty.
+
+**When the owner is away or busy** (proposed; the team confirms the waiting times in review):
+- A bug that might be `sev:1`: anyone can label it `sev:1` right away. The owner or the area's **backup** (table in
+  section 2) confirms it.
+- Any other card the owner hasn't labelled within **2 days**: the area's backup can set the labels and do the first
+  review. The owner can change the labels later.
+- The backup never becomes the owner. Fixing still needs the owner or a handoff the owner writes (section 2, rule 2).
 
 ## 6. The triage agent's job (step by step)
 
@@ -142,7 +168,8 @@ A workflow (`.github/workflows/agent-dispatch.yml`) reads every new issue commen
 
 1. The comment was written by one of the four team members (an allowlist of GitHub usernames, not "anyone").
 2. The issue is a Task card that has the `ready` label and a `difficulty:*` label. Bug reports go through `/plan-task` first.
-3. The tagged agent belongs to the card's **Owner**, or the card says the owner handed it to that person.
+3. The tagged agent belongs to the card's **GitHub Assignee**, and that Assignee is the folder owner or was set by the
+   folder owner (the workflow checks who set it in the issue's event history, never the comment text).
 4. The difficulty is D1, D2 or D3. A D4 card gets a reply saying "split this first", and no agent starts.
 
 Otherwise the workflow replies saying which check failed, and does nothing else.
@@ -188,3 +215,6 @@ Keys never go in the repo or in an issue.
 - [ ] Team confirms the model-tier table in section 4
 - [ ] Task #30: build `agent-dispatch.yml` for the agent tags (section 7). It is D3: a workflow, secrets and a security boundary
 - [ ] Kevin adds each tool's API key as a GitHub Actions secret
+- [ ] Task #32: build the D3 guard check (D3 paths need a `difficulty:D3` card plus domain-owner and second approvals)
+- [ ] Kevin: turn on "Require 2 approving reviews" for `main` in branch protection
+- [ ] Antigravity and Gemini pass the canary check before working D3 cards
