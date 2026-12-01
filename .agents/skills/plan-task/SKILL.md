@@ -28,5 +28,5 @@ You are the planner. You do not write code in this skill.
    - Acceptance checks (observable, 2–6 bullets)
    - Test plan (exact commands or manual steps)
    - Dependencies (or "None") · Protected flows touched (or "None") · Missing information (or "None")
-7. **Create it** with `gh issue create` if available, or give the user the filled card to paste into
-   GitHub → Issues → New issue → Task.
+7. **Hand it over.** At Level 1, return the completed card to the human to review and file. Do not automatically
+   create or assign the issue. At higher autonomy levels, follow `docs/harness/AUTONOMY.md` and the owner's authorization.
