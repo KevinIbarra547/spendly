@@ -43,3 +43,63 @@ jobs:
             exit 1
           fi
           echo "Loop check passed."
+      - name: Check protected flows are declared
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUM: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # PROTECTED_FLOWS.md rule: a task may change a protected flow only if its card names the flow
+          # and the PR declares it. This step fails any PR that changes a protected-flow file without
+          # a real "Protected flows touched:" declaration naming every affected flow.
+          fail=0
+          gh api "repos/$REPO/contents/docs/harness/PROTECTED_FLOWS.md?ref=$BASE_SHA" --jq '.content' | base64 -d > /tmp/protected.md
+          CHANGED=$(gh api "repos/$REPO/pulls/$NUM/files" --paginate --jq '.[].filename')
+          matched=""
+          # Skip the header row and the |---| separator row.
+          tail -n +3 /tmp/protected.md | grep '^|' | while IFS='|' read -r _ name _ files _; do
+            name=$(printf '%s' "$name" | sed 's/^ *//;s/ *$//')
+            for f in $(printf '%s' "$files" | tr -d '`' | tr ',' ' '); do
+              f=$(printf '%s' "$f" | xargs)
+              [ -z "$f" ] && continue
+              for c in $CHANGED; do
+                case "$c" in
+                  "$f"*)
+                    echo "Protected-flow file changed: $c (flow: $name)"
+                    printf '%s\n' "$name" >> /tmp/matched.txt
+                    break ;;
+                esac
+              done
+            done
+          done
+          if [ -f /tmp/matched.txt ]; then
+            matched=$(sort -u /tmp/matched.txt)
+          fi
+          if [ -n "$matched" ]; then
+            echo "Protected flows affected: $(printf '%s' "$matched" | tr '\n' ';')"
+            decl=$(printf '%s' "$BODY" | grep -i 'protected flows touched' || true)
+            if [ -z "$decl" ]; then
+              echo "::error::This PR changes protected-flow files but its description has no 'Protected flows touched:' line. Name every affected flow from docs/harness/PROTECTED_FLOWS.md."
+              fail=1
+            elif printf '%s' "$decl" | grep -qiE 'protected flows touched:? *\**(none|n/?a|nil|-)\b'; then
+              echo "::error::The PR says 'Protected flows touched: none' but protected-flow files changed. Fix the PR description to name the flow(s)."
+              fail=1
+            fi
+            while IFS= read -r m; do
+              [ -z "$m" ] && continue
+              if ! printf '%s' "$BODY" | grep -qiF "$m"; then
+                echo "::error::Protected flow '$m' is affected by this PR, but the PR description does not name it. List it under 'Protected flows touched'."
+                fail=1
+              fi
+            done <<< "$matched"
+          else
+            echo "No protected-flow files changed."
+          fi
+          rm -f /tmp/matched.txt /tmp/protected.md
+          if [ "$fail" -ne 0 ]; then
+            echo "Loop check failed: protected-flow declaration missing or wrong."
+            exit 1
+          fi
+          echo "Protected-flow declaration check passed."
