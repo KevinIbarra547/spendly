@@ -17,12 +17,27 @@ export const TurnTraceStepKey = z.enum(TURN_TRACE_STEP_KEYS);
 /** Keys that must never appear in a trace (A.22: no agent identity, epsilon, relationship scores or account IDs). */
 const FORBIDDEN_KEY = /^(consumer_?agent_?id|epsilon|relationship_?score|account_?id|user_?id)$/i;
 
+/**
+ * A.22 money-key rule: an input/output key ending in `Cents` (or `_cents`) is a money value and must be
+ * integer cents (`MoneyCents`). Every other key may hold any `TraceValue`; NUMERIC decimals stay decimal strings.
+ */
+export const MONEY_KEY = /(Cents|_cents)$/;
+
 export const TraceValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
-const TraceValues = z
-  .record(z.string(), TraceValue)
-  .refine((r) => Object.keys(r).every((k) => !FORBIDDEN_KEY.test(k)), {
-    message: "trace inputs/outputs must not contain agent IDs, epsilon, relationship scores or account IDs",
-  });
+const TraceValues = z.record(z.string(), TraceValue).superRefine((r, ctx) => {
+  for (const [key, value] of Object.entries(r)) {
+    if (FORBIDDEN_KEY.test(key)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: "trace inputs/outputs must not contain agent IDs, epsilon, relationship scores or account IDs",
+      });
+    }
+    if (MONEY_KEY.test(key) && !MoneyCents.safeParse(value).success) {
+      ctx.addIssue({ code: "custom", path: [key], message: "money values (keys ending in Cents) must be safe-integer cents" });
+    }
+  }
+});
 
 export const TurnTraceLedgerPosting = z
   .object({

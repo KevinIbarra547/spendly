@@ -3347,7 +3347,7 @@ A `TurnAction` array is a complete replacement of the current plan. Duplicate ac
 
 **Where it may be served:** only by `GET /dev/turns/{turnId}/trace`, and only when `NODE_ENV !== "production"` **and** `DEV_TOOLS=1`. In every other case the route returns 404 `NOT_FOUND`, exactly like an unknown route. The demo fixture (A.9 Demo mode) may ship a pre-built trace for its own read-only turns. The trace is never included in any player route, `AdvanceTurnResponse`, `TurnResultResponse`, AI Coach context, analytics or logs, and the player-facing `VisitPlaybackItem` stays anonymous.
 
-**What it may contain:** visitor rows use only the `ConsumerVisit` columns listed below. It never contains `consumer_agent_id`, epsilon, relationship scores, account or user IDs, secrets or request bodies.
+**What it may contain:** visitor rows use only the `ConsumerVisit` columns listed below. In step `inputs` and `outputs`, every money value uses a key ending in `Cents` (or `_cents`) and holds integer cents (`MoneyCents`); NUMERIC values such as probabilities stay decimal strings. It never contains `consumer_agent_id`, epsilon, relationship scores, account or user IDs, secrets or request bodies.
 
 **Storage:** the trace is a side output of the same deterministic turn execution. It is not a database table in MVP; a dev server may keep recent traces in process memory keyed by `turnId` and return 404 when it holds none. Producing a trace must not change any turn result, ledger posting, RNG draw or golden-fixture output.
 
@@ -3359,7 +3359,8 @@ export type TurnTraceStepKey =
   | "negative_balance_interest"            // step 4 (turns 7, 14, 21, ...)
   | "fresh_start"                          // step 5
   | "money_report";                        // step 6 (turns divisible by 30)
-export type TraceValue = string | number | boolean | null; // money values are integer cents; decimals from NUMERIC columns are decimal strings
+export type TraceValue = string | number | boolean | null; // decimals from NUMERIC columns are decimal strings
+// Money-key rule: an inputs/outputs key ending in "Cents" (or "_cents") is a money value and must be MoneyCents (safe-integer cents).
 export type TurnTraceLedgerPosting = { tag: LedgerTag; amountCents: MoneyCents; balanceAfterCents: MoneyCents; businessId: UUID | null };
 export type TurnTraceStep = {
   stepNumber: 1 | 2 | 3 | 4 | 5 | 6;  // equals the Turn execution order step; steps appear once each, in order
@@ -3850,7 +3851,7 @@ From now on, the spec changes only through the A.24 change-control protocol: a r
 24. Agent tools: Kevin and Ethan use Claude Code; Ethan and Cheyenne use Mistral Vibe; Myles uses Codex; Google AI Studio is for thinking and drafts only, never direct repository changes.
 25. Agents move up autonomy levels 1–3 as defined in `docs/harness/AUTONOMY.md`; merging into `main` always needs a human teammate's approval.
 26. The team joins the loop one person at a time (Kevin, then Myles, then Ethan, then Cheyenne) using `docs/harness/ROLLOUT.md`.
-27. November 19, 2026 (task #8): a dev-only turn trace (`TurnTraceResponse`, `GET /dev/turns/{turnId}/trace`, A.22) lets developers see every engine step behind a turn result on a simulation test page. It is served only outside production with `DEV_TOOLS=1`, adds no rules or money values, and never reaches players. Approved by the `SPEC.md` code owners on the PR.
+27. November 19, 2026 (task #8): a dev-only turn trace (`TurnTraceResponse`, `GET /dev/turns/{turnId}/trace`, A.22) lets developers see every engine step behind a turn result on a simulation test page. It is served only outside production with `DEV_TOOLS=1`, adds no rules or money values, and never reaches players. Sign-off status: **pending** — needs an approving review on the task #8 PR from each affected `SPEC.md` code owner (Kevin, Cheyenne, Myles; Ethan authored it) before this decision counts as approved.
 
 ## Version 1.1/v1.2 and V2.0–V2.2 engineering history
 

@@ -65,6 +65,29 @@ describe("TurnTraceResponse", () => {
     expect(TurnTraceResponse.safeParse(b).success).toBe(false);
   });
 
+  it("rejects fractional, string or unsafe-integer cents in step inputs and outputs", () => {
+    const bad: unknown[] = [12.5, "12.5", "100", Number.MAX_SAFE_INTEGER + 1, null, true];
+    for (const value of bad) {
+      const input: any = validTrace();
+      input.steps[0].inputs.priceCents = value;
+      expect(TurnTraceResponse.safeParse(input).success).toBe(false);
+      const output: any = validTrace();
+      output.steps[0].outputs.grossRevenueCents = value;
+      expect(TurnTraceResponse.safeParse(output).success).toBe(false);
+      const snake: any = validTrace();
+      snake.steps[0].outputs.gross_revenue_cents = value;
+      expect(TurnTraceResponse.safeParse(snake).success).toBe(false);
+    }
+  });
+
+  it("keeps signed integer cents and NUMERIC decimal strings in step inputs and outputs", () => {
+    const t: any = validTrace();
+    t.steps[0].inputs.priceCents = -250;
+    t.steps[0].inputs.buyProbability = "0.123456789";
+    t.steps[0].outputs.grossRevenueCents = Number.MAX_SAFE_INTEGER;
+    expect(TurnTraceResponse.safeParse(t).success).toBe(true);
+  });
+
   it("rejects steps out of order, missing, or with the wrong key", () => {
     const swapped: any = validTrace();
     [swapped.steps[0], swapped.steps[1]] = [swapped.steps[1], swapped.steps[0]];
