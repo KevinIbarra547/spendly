@@ -12,10 +12,10 @@
 /CLAUDE.md                     @393460-ai @KevinIbarra547
 /.agents/                      @393460-ai @KevinIbarra547
 /.claude/                      @393460-ai @KevinIbarra547
-/.github/                      @393460-ai @KevinIbarra547
-/.githooks/                    @393460-ai @KevinIbarra547
-/scripts/                      @393460-ai @KevinIbarra547
-/docs/harness/                 @393460-ai @KevinIbarra547
+/.github/                      @393460-ai @santoshanna794-code @KevinIbarra547
+/.githooks/                    @393460-ai @santoshanna794-code @KevinIbarra547
+/scripts/                      @393460-ai @santoshanna794-code @KevinIbarra547
+/docs/harness/                 @393460-ai @santoshanna794-code @KevinIbarra547
 /docs/design/                  @KevinIbarra547 @cheyenneminniefee-blip
 
 # Role files: each person approves changes to their own; Myles is the second reviewer;
@@ -24,6 +24,7 @@
 /.github/agents/ethan.md       @ethan-chang-2028 @393460-ai
 /.github/agents/cheyenne.md    @cheyenneminniefee-blip @393460-ai
 /.github/agents/myles.md       @393460-ai @KevinIbarra547
+/.github/agents/santos.md      @santoshanna794-code @393460-ai
 
 # Frontend
 /apps/web/                     @KevinIbarra547 @393460-ai
@@ -40,5 +41,5 @@
 /packages/contracts/           @ethan-chang-2028 @KevinIbarra547 @cheyenneminniefee-blip
 
 # Tests: golden fixtures are protected (engine owner + integration)
-/tests/                        @393460-ai @KevinIbarra547
+/tests/                        @393460-ai @santoshanna794-code @KevinIbarra547
 /tests/fixtures/               @ethan-chang-2028 @393460-ai
