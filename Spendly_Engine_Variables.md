@@ -441,6 +441,10 @@ monthly_interest    = round(opening_principal * monthly_rate)
 principal_component = scheduled_payment - monthly_interest
 closing_principal   = opening_principal - principal_component
 final_payment       = opening_principal + monthly_interest     # if this is the last installment
+
+# early payoff outside month-end:
+#   amount due = principal + round(principal * APR * elapsed_turns / 360)
+#   after payoff, no later installment is due
 ```
 
 Baselines (SPEC.md F23): personal loan $50, 12% APR, 6 months → $8.63/month; business loan $100, 8% APR, 6 months → $17.06/month.
@@ -456,6 +460,7 @@ Baselines (SPEC.md F23): personal loan $50, 12% APR, 6 months → $8.63/month; b
 | `monthly_interest` | Interest component | ¢ |
 | `principal_component` | Principal paid this month | ¢ |
 | `final_payment` | Last installment (clears principal to zero) | ¢ |
+| `elapsed_turns` | Turns elapsed, used for early-payoff interest | turns |
 
 ### F24. Savings-jar interest and maturity — MVP · Ethan
 
@@ -934,6 +939,7 @@ Every variable that has a spec name, A–Z, with the formula(s) that use it.
 | `DeltaDays` | M9 |
 | `demand` | F12 |
 | `effective_turn_number` | F2 |
+| `elapsed_turns` | F23 |
 | `eligible_bulk_discount` | F15 |
 | `employee_cost` | F15 |
 | `end_of_turn_negative_balance`, `W_end` | F3 |
