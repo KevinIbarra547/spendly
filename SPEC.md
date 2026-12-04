@@ -22,6 +22,7 @@
 | **Ethan** | Backend and engine | Backend implementation, simulation math and numbers (including the consumer agents and the stock-market engine and data), database/data transfer, APIs, turn engine, Admin/security | Collaborates on every product area; owns engine and money-rule correctness; reviews backend/engine changes when he is not the PR author |
 | **Cheyenne** | World Simulation, Stocks display and graphics | World Simulation logic (BU6: how the world plays back each day), the Stocks display (S3), game graphics, 3D models, characters | Collaborates on every product area; reviews World Simulation, Stocks display and art/asset changes when he is not the PR author |
 | **Myles** | Research and build integration | Research/fact checks, GitHub build integration, CI workflows, automated test coordination, shared AI-agent instructions, development coordination and keeping the combined project buildable | Does not take ownership of Ethan's engine math/backend or another owner's product area; reviews integration/build changes when he is not the PR author |
+| **Santos** | Harness and CI integration | CI/CD, GitHub Actions, tests coordination, harness files, task board. No research duty; research stays with Myles. | Reviews harness changes alongside Myles |
 
 **Name note:** The merged plan spells this owner “Miles”; the team confirms the correct team name is **Myles**. Kayden and Nolan are not team members. Spendly has four team members.
 
