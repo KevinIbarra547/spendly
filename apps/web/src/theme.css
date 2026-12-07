@@ -1,0 +1,68 @@
+/*
+ * Spendly theme tokens (SPEC A.18 V2.4 design defaults).
+ * One source for both Tailwind classes (bg-canvas, text-muted, rounded-card, ...)
+ * and plain CSS (var(--canvas), var(--radius-card), ...).
+ *
+ * Real-life path is the default. Put data-path="game" on an element (usually <html>)
+ * to switch everything inside it to the Game path palette.
+ */
+
+/* Tailwind theme + utilities only. Its base reset (preflight) is left out for now so the
+   current landing page looks the same; styles.css keeps its own small reset. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Real-life path: calm dashboard (A.18). */
+:root {
+  --canvas: #f5f7fa;
+  --surface: #ffffff;
+  --text: #172033;
+  --muted: #596579;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --success: #168159; /* A.18, corrected 2026-12-07 (task #46) to pass WCAG AA on canvas */
+  --warning: #a15c00;
+  --danger: #b42318;
+  --border: #dde3ec;
+}
+
+/* Game path: darker world surfaces, same data (A.18). A.18 has no Game values for
+   primary-hover or border yet, so those keep the Real-life values until it does. */
+[data-path="game"] {
+  --canvas: #101827;
+  --surface: #1b293b;
+  --text: #f8fafc;
+  --muted: #c3cedb;
+  --primary: #60a5fa;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+/* Colors read the variables above, so classes switch with data-path. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-border: var(--border);
+}
+
+/* Sizes are the same on both paths (A.18). "static" always outputs these variables,
+   because styles.css uses them directly. Tailwind's defaults already match the rest of
+   A.18: 4px spacing steps (p-1 = 4px ... p-12 = 48px) and breakpoints md = 768px,
+   lg = 1024px. */
+@theme static {
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --spacing-control: 44px;
+  --container-page: 1440px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+}
