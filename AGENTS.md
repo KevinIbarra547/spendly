@@ -16,6 +16,7 @@ Do NOT read all of `SPEC.md` (it is about 120,000 tokens). Read the sections you
 | Ethan | Engine, money math, consumer agents, stock-market engine/data, backend, database, APIs, security | `packages/engine/`, `apps/server/`, `db/`, `packages/contracts/` |
 | Cheyenne | World Simulation (BU6), Stocks display (S3), 3D models, characters, art | `apps/web/src/world/`, `apps/web/src/stocks/`, `assets/` |
 | Myles | CI/CD, GitHub Actions, tests coordination, harness files, task board | `.github/`, `tests/`, `scripts/`, `.githooks/`, `docs/harness/` |
+| Santos | CI/CD, GitHub Actions, tests coordination, harness files, task board (no research duty) | `.github/`, `tests/`, `scripts/`, `.githooks/`, `docs/harness/` |
 
 Your personal role file is `.github/agents/<your-name>.md`. Never load another person's role file.
 If a task needs a file outside your folders, stop and ask that folder's owner (CODEOWNERS will request their review).
