@@ -13,6 +13,21 @@ Cheyenne owns the World Simulation and Stocks views inside it.
 6. **Sim Assistant = AI Coach.** Use the name "AI Coach" and its rules (opens only when the player opens it; daily question caps).
 7. The Stocks view follows SPEC.md S3 (candles, ranges 1D/1W/1M/All, order ticket, portfolio, trade history).
 
+## Theme tokens
+
+Colors, radius, control height, page width and font come from SPEC.md A.18 and live in one file:
+`apps/web/src/theme.css`. Use the Tailwind classes (`bg-canvas`, `bg-surface`, `text-text`, `text-muted`,
+`bg-primary`, `text-success`, `text-warning`, `text-danger`, `border-border`, `rounded-card`, `rounded-control`,
+`min-h-control`, `max-w-page`) or the matching CSS variables (`var(--canvas)` …). Never hard-code a hex value in a screen.
+
+- **Real-life path** is the default. Add `data-path="game"` to `<html>` (or any wrapper) for the **Game path** palette.
+  The same class names work on both paths.
+- The Gemini draft below uses a pure `#FFFFFF` page and `#E5E7EB` borders. Those are replaced by the A.18 tokens:
+  canvas `#F5F7FA`, surface `#FFFFFF`, border `#DDE3EC`.
+- Spacing uses Tailwind's 4px steps (`p-1` = 4px … `p-12` = 48px). Breakpoints `md` = 768px and `lg` = 1024px match A.18.
+- A.18 has no Game values yet for `border`, `primary-hover` or text on a primary button. Until it does, those keep the
+  Real-life values, so Game screens must not rely on them.
+
 ---
 
 ## Original draft (Gemini)
