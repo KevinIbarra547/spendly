@@ -24,7 +24,7 @@ If you see `vite: command not found`, this step was skipped.
 npm run dev
 ```
 - Landing page: http://localhost:5173
-- World preview (dev only, not part of the production build): http://localhost:5173/world-dev.html
+- World preview (a separate preview page, not linked from the landing page): http://localhost:5173/world-dev.html
 
 The dev server reloads when you save a file. Stop it with `Ctrl+C`.
 
