@@ -3,6 +3,10 @@ import path from "node:path";
 import express from "express";
 
 const app = express();
+
+// INTENTIONAL BREAK FOR CI GAP TEST - DO NOT MERGE. CI does not typecheck or build, so this passes CI.
+const brokenOnPurpose: number = "not a number";
+console.log(brokenOnPurpose.toFixed(2));
 const webDistPath = path.resolve(__dirname, "../../web/dist");
 
 app.get("/health", (_request, response) => {
