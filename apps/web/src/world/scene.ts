@@ -13,6 +13,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 import { loadManifest, resolveWorldAssets } from './assets';
 import { renderRealLifeSummaryFallback } from './fallback';
+import { startPlayback, type PlaybackHandle } from './playback-visual';
+import type { PlaybackPlan } from './playback';
 
 const GAME_CANVAS_COLOR = 0x101827;
 const GAME_SURFACE_COLOR = 0x1b293b;
@@ -20,8 +22,39 @@ const GAME_SURFACE_COLOR = 0x1b293b;
 /** Maximum wait for the manifest or any model fetch before falling back. */
 const LOAD_TIMEOUT_MS = 8000;
 
-export function mountWorldScene(stage: HTMLElement, canvas: HTMLCanvasElement): void {
-  void loadWorldScene(stage, canvas);
+/**
+ * Handle the host page uses to drive day playback once the scene is up.
+ * `runDayPlayback` returns null when the scene never became ready.
+ */
+export interface WorldSceneController {
+  /** Resolves 'ready' after the placeholder scene loads, 'failed' on fallback. */
+  whenReady: Promise<'ready' | 'failed'>;
+  /** Plays one day (BU6 AC 2-5); null when the scene is not ready. */
+  runDayPlayback(plan: PlaybackPlan): PlaybackHandle | null;
+}
+
+export function mountWorldScene(stage: HTMLElement, canvas: HTMLCanvasElement): WorldSceneController {
+  let resolveReady: (outcome: 'ready' | 'failed') => void = () => undefined;
+  const whenReady = new Promise<'ready' | 'failed'>((resolve) => {
+    resolveReady = resolve;
+  });
+  let play: ((plan: PlaybackPlan) => PlaybackHandle | null) | null = null;
+
+  void loadWorldScene(stage, canvas).then((playback) => {
+    if (playback) {
+      play = playback;
+      resolveReady('ready');
+    } else {
+      resolveReady('failed');
+    }
+  });
+
+  return {
+    whenReady,
+    runDayPlayback(plan) {
+      return play ? play(plan) : null;
+    },
+  };
 }
 
 /**
@@ -36,13 +69,20 @@ function withTimeout<T>(promise: Promise<T>, what: string): Promise<T> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-async function loadWorldScene(stage: HTMLElement, canvas: HTMLCanvasElement): Promise<void> {
+/**
+ * Loads the scene. Resolves with the playback entry point on success, or
+ * null when the Real-life summary fallback took over.
+ */
+async function loadWorldScene(
+  stage: HTMLElement,
+  canvas: HTMLCanvasElement,
+): Promise<((plan: PlaybackPlan) => PlaybackHandle | null) | null> {
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   } catch (error) {
     renderRealLifeSummaryFallback(stage, `WebGL renderer unavailable (${(error as Error).message})`);
-    return;
+    return null;
   }
   renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -97,9 +137,15 @@ async function loadWorldScene(stage: HTMLElement, canvas: HTMLCanvasElement): Pr
 
     stage.querySelector('[data-loading-note]')?.remove();
     stage.dataset.state = 'ready';
+
+    return (plan) => startPlayback(
+      { scene, customerTemplate: customer, render: renderFrame },
+      plan,
+    );
   } catch (error) {
     renderer.dispose();
     renderRealLifeSummaryFallback(stage, (error as Error)?.message ?? 'unknown asset error');
+    return null;
   }
 }
 
