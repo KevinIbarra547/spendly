@@ -141,6 +141,7 @@ When a task is merged, its short-lived branch can be deleted. Start the next tas
 | Ethan's agent | Ethan | TypeScript backend, APIs, database, turn engine, ledger, money calculations, security and admin logic | Change Kevin's visual design or Cheyenne's art ownership without coordination; let AI write money values into the engine |
 | Cheyenne's agent | Cheyenne | World Simulation playback logic, Stocks display, 3D models, characters, graphics and asset presentation | Change engine formulas, transaction behavior, or backend data rules |
 | Myles's agent | Myles | CI/build workflows, integration tests, shared `AGENTS.md`/agent instructions, GitHub templates, task coordination and research support | Take over another person's feature or change product rules without that feature owner's approval |
+| Santos's agent | Santos | CI/build workflows, integration tests, shared AGENTS.md/agent instructions, GitHub templates and task coordination (no research) | Take over another person's feature or change product rules without that feature owner's approval |
 
 An agent follows the same ownership boundaries as its human. It is a tool working for its owner, not an additional team member with permission to make independent product decisions.
 
