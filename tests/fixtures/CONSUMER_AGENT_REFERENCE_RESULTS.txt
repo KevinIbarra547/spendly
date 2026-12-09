@@ -41,3 +41,4 @@ STATIC PROPERTY CHECKS (reference model only; not application runtime tests)
 | Lawn Care | 6 | 51 | $204.00 | $14.28 | $0.00 | $0.00 | $200.00 | $354.66 |
 | Car Wash | 6 | 48 | $192.00 | $13.44 | $0.00 | $0.00 | $200.00 | $343.50 |
 | Bicycle Repair | 6 | 43 | $258.00 | $18.06 | $0.00 | $0.00 | $200.00 | $404.88 |
+INTENTIONAL CI BREAK TEST - DO NOT MERGE
