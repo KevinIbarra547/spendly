@@ -1,0 +1,18 @@
+{
+  "name": "@spendly/engine",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "SPIKE (spike/sandbox-sim, never merges): pure Spendly engine formulas and an in-memory sandbox turn runner (owner: Ethan).",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim": "node --experimental-strip-types --no-warnings src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
