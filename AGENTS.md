@@ -69,6 +69,7 @@ person's folder): do not do it. Say which rule it breaks and offer the in-loop w
 | Folder layout and stack | `## A.13 Technical repository baseline` |
 | Consumer agents | `# Appendix A.26` |
 | Harness decisions | `# Appendix A.29` |
+| Bug intake, who gets a card, difficulty D1–D4, agent tags | `docs/harness/ORCHESTRATOR.md` |
 
 ## Autonomy
 
