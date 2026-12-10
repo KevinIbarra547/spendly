@@ -28,7 +28,7 @@ function mountTurnRequestPanel(container: HTMLElement): void {
   section.className = 'world-dev-turn-request';
   section.setAttribute('aria-labelledby', 'world-dev-turn-request-title');
   section.style.cssText =
-    'box-sizing:border-box;max-width:1440px;margin:24px auto 48px;padding:0 24px;' +
+    'display:none;box-sizing:border-box;max-width:1440px;margin:24px auto 48px;padding:0 24px;' +
     'font-family:Inter, system-ui, sans-serif;';
 
   const title = document.createElement('h2');
