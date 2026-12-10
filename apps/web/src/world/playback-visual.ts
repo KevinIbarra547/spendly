@@ -164,8 +164,13 @@ export function startPlayback(deps: PlaybackSceneDeps, plan: PlaybackPlan): Play
   /** Visible line slot a visitor currently stands in (advances already applied). */
   function currentSlot(actor: VisitorActor, time: number): number {
     let slot = actor.plan.lineSlot ?? 0;
+    let appliedAt = Number.NEGATIVE_INFINITY;
     for (const advance of actor.plan.advances) {
-      if (advance.at <= time) slot = advance.slot;
+      // Apply the latest advance that has happened, whatever array order.
+      if (advance.at <= time && advance.at >= appliedAt) {
+        appliedAt = advance.at;
+        slot = advance.slot;
+      }
     }
     return slot;
   }

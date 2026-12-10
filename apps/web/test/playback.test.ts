@@ -12,6 +12,7 @@ import {
   makeVisitorVariety,
   type PlaybackInput,
   type VisitPlaybackItem,
+  type VisitorPlan,
 } from '../src/world/playback';
 import { MOCK_TURN_ID, MOCK_VISIT_PLAYBACK } from '../src/world/mock-playback';
 
@@ -100,6 +101,83 @@ describe('reason-code journeys (BU6 AC 4)', () => {
     expect(only.lineSlot).toBeNull();
     expect(only.decidesAt).toBeNull();
     expect(only.exitsAt).toBeCloseTo(only.arrivesAt + PLAYBACK_TIMING.closedWalk, 5);
+  });
+});
+
+describe('line timeline walk (BU6 AC 3/5: advances over the whole day)', () => {
+  /** Current visible slot for a plan, mirroring the visual runner's rule. */
+  function slotAt(v: VisitorPlan, time: number): number {
+    let slot = v.lineSlot ?? 0;
+    for (const advance of v.advances) {
+      if (advance.at <= time) slot = advance.slot;
+    }
+    return slot;
+  }
+
+  /**
+   * Walks every instant where occupancy can change (plus interval midpoints)
+   * and asserts no slot drops below 0 and no two in-line visitors share a
+   * slot at the same moment. A visitor occupies their slot from queuedAt
+   * until lineFreeDelay after their decision, matching the plan's slot model.
+   */
+  function walkTimeline(items: VisitPlaybackItem[], turnId: string): void {
+    const plan = planOf(items, turnId);
+    const freeAt = (v: VisitorPlan) => (v.decidesAt ?? Infinity) + PLAYBACK_TIMING.lineFreeDelay;
+
+    const instants = new Set<number>([0, plan.totalDuration + 1]);
+    for (const v of plan.visitors) {
+      if (v.queuedAt !== null) instants.add(v.queuedAt);
+      if (v.decidesAt !== null) instants.add(freeAt(v));
+      for (const advance of v.advances) instants.add(advance.at);
+    }
+    const times = [...instants].sort((a, b) => a - b);
+    const count = times.length;
+    for (let i = 1; i < count; i += 1) times.push((times[i - 1] + times[i]) / 2);
+    times.sort((a, b) => a - b);
+
+    for (const time of times) {
+      const occupants = new Map<number, number>(); // slot -> visitorIndex
+      for (const v of plan.visitors) {
+        if (v.lineSlot === null || v.queuedAt === null) continue;
+        if (time < v.queuedAt || time >= freeAt(v)) continue;
+        const slot = slotAt(v, time);
+        expect(slot, `visitor ${v.visitorIndex} slot at t=${time}`).toBeGreaterThanOrEqual(0);
+        expect(occupants.has(slot), `visitor ${v.visitorIndex} shares slot ${slot} at t=${time}`).toBe(false);
+        occupants.set(slot, v.visitorIndex);
+      }
+    }
+
+    // Advances happen only after the visitor queued, in time order, and a
+    // fully served in-line visitor ends in slot 0.
+    for (const v of plan.visitors) {
+      for (let i = 1; i < v.advances.length; i += 1) {
+        expect(v.advances[i].at).toBeGreaterThan(v.advances[i - 1].at);
+      }
+      if (v.queuedAt !== null) {
+        for (const advance of v.advances) {
+          expect(advance.at).toBeGreaterThanOrEqual(v.queuedAt);
+        }
+      }
+      if (v.lineSlot !== null && v.advances.length > 0) {
+        expect(v.advances[v.advances.length - 1].slot).toBe(0);
+      }
+    }
+  }
+
+  it('the mock day never double-books a slot or walks anyone past the counter', () => {
+    walkTimeline([...MOCK_VISIT_PLAYBACK], MOCK_TURN_ID);
+  });
+
+  it('a crowded 8-visitor day behaves the same', () => {
+    walkTimeline(Array.from({ length: 8 }, (_, i) => visitor(i, 'bought')), 'crowded-walk');
+  });
+
+  it('a mixed-reason day behaves the same', () => {
+    const reasons = ['bought', 'price_rejected', 'out_of_stock', 'service_capacity_full', 'over_budget'] as const;
+    walkTimeline(
+      Array.from({ length: 10 }, (_, i) => visitor(i, reasons[i % reasons.length])),
+      'mixed-walk',
+    );
   });
 });
 

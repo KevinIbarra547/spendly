@@ -257,13 +257,20 @@ export function buildPlaybackPlan(input: PlaybackInput): PlaybackPlan {
     plan.doneAt = plan.exitsAt + t.exitWalk;
 
     if (plan.lineSlot !== null && plan.lineSlot > 0) {
+      // Only the visitors still holding a visible slot when this one queued
+      // (same filter as `visibleAhead` in the first pass) can step ahead:
+      // anyone who left before this visitor queued already had their slot
+      // counted when `lineSlot` was assigned. They free their slots in
+      // decision order, so the advances are emitted in time order.
       const ahead = plans
         .slice(0, i)
-        .filter((p) => p.lineSlot !== null && (p.lineSlot as number) < (plan.lineSlot as number))
-        .sort((a, b) => (b.lineSlot as number) - (a.lineSlot as number));
+        .filter(
+          (p) => p.lineSlot !== null && (p.decidesAt ?? Infinity) + t.lineFreeDelay > (plan.queuedAt ?? 0),
+        )
+        .sort((a, b) => (a.decidesAt ?? 0) - (b.decidesAt ?? 0));
       let slot = plan.lineSlot as number;
       for (const person of ahead) {
-        slot -= 1;
+        slot = Math.max(0, slot - 1);
         plan.advances.push({ at: (person.decidesAt ?? 0) + t.lineFreeDelay, slot });
       }
     }
