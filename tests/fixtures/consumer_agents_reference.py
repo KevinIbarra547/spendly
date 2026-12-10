@@ -102,9 +102,10 @@ def run_business(row):
             m_rel = .90 + .20*relationships[ai]
             p_buy = max(0.0,min(1.0,p_price*m_type*m_rel))
             u = rng01([VERSION,ACCOUNT,bid,turn,vi,"consumer-purchase"])
-            outcomes.append((vi,ai,ctype,p_source,p_price,u < p_buy))
+            # Keep each visitor's own multipliers and P_buy for the F27 update below (task #73).
+            outcomes.append((vi,ai,ctype,p_source,p_price,u < p_buy,m_type,m_rel,p_buy))
         sold = 0
-        for vi,ai,ctype,p_source,p_price,intent in outcomes:
+        for vi,ai,ctype,p_source,p_price,intent,m_type,m_rel,p_buy in outcomes:
             y=None
             if intent:
                 can_sell = (inventory > 0) if pack else (jobs_used < job_cap)

@@ -23,7 +23,7 @@ STATIC PROPERTY CHECKS (reference model only; not application runtime tests)
 
 30-TURN ONE-BUSINESS CAREFUL-PLAYER REFERENCE FIXTURES (not integrated app tests)
 | Business | Visitors/day | Units | Gross | Tax | Platform fee | Supplies | Min wallet | End wallet |
-| Sticker Shop | 8 | 64 | $128.00 | $8.96 | $10.24 | $36.00 | $94.00 | $166.80 |
+| Sticker Shop | 8 | 63 | $126.00 | $8.82 | $10.08 | $36.00 | $94.00 | $165.10 |
 | Candle Studio | 8 | 65 | $195.00 | $13.65 | $15.60 | $54.00 | $91.00 | $202.75 |
 | T-Shirt Printing | 8 | 78 | $468.00 | $32.76 | $37.44 | $126.00 | $82.00 | $353.80 |
 | Soap Maker | 8 | 68 | $272.00 | $19.04 | $21.76 | $72.00 | $88.00 | $247.20 |
@@ -36,8 +36,8 @@ STATIC PROPERTY CHECKS (reference model only; not application runtime tests)
 | Tech Accessories | 7 | 51 | $612.00 | $42.84 | $48.96 | $405.60 | $84.40 | $199.00 |
 | Plant Nursery | 5 | 46 | $184.00 | $12.88 | $0.00 | $119.60 | $194.80 | $211.26 |
 | Tutoring | 8 | 59 | $236.00 | $16.52 | $18.88 | $0.00 | $100.00 | $300.60 |
-| Graphic Design Studio | 8 | 60 | $480.00 | $33.60 | $38.40 | $0.00 | $100.00 | $508.00 |
-| Pet Sitting | 6 | 48 | $192.00 | $13.44 | $0.00 | $0.00 | $200.00 | $343.50 |
+| Graphic Design Studio | 8 | 61 | $488.00 | $34.16 | $39.04 | $0.00 | $100.00 | $514.80 |
+| Pet Sitting | 6 | 47 | $188.00 | $13.16 | $0.00 | $0.00 | $200.00 | $339.78 |
 | Lawn Care | 6 | 51 | $204.00 | $14.28 | $0.00 | $0.00 | $200.00 | $354.66 |
 | Car Wash | 6 | 48 | $192.00 | $13.44 | $0.00 | $0.00 | $200.00 | $343.50 |
 | Bicycle Repair | 6 | 43 | $258.00 | $18.06 | $0.00 | $0.00 | $200.00 | $404.88 |
