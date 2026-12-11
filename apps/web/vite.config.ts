@@ -7,7 +7,8 @@ import { defineConfig } from 'vite';
 // so the landing bundle never pulls in world code.
 export default defineConfig({
   plugins: [tailwindcss()],
-  server: { port: 5173 },
+  // Replit serves the dev preview from a *.replit.dev subdomain; Vite 6 blocks unknown hosts.
+  server: { port: 5173, allowedHosts: ['.replit.dev'] },
   build: {
     rollupOptions: {
       input: {
