@@ -1,0 +1,16 @@
+{
+  "name": "@spendly/engine",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Spendly turn engine: pure, deterministic money math from SPEC.md Section 4 (owner: Ethan).",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
