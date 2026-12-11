@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import express from "express";
+import { createDevRouter } from "./dev/sim-test/router";
 
 const app = express();
 const webDistPath = path.resolve(__dirname, "../../web/dist");
@@ -17,6 +18,9 @@ app.get("/health", (_request, response) => {
 app.get("/favicon.ico", (_request, response) => {
   response.status(204).end();
 });
+
+// Dev-only simulation test page and trace route (#9). 404 unless NODE_ENV !== "production" and DEV_TOOLS=1.
+app.use("/dev", createDevRouter(process.env));
 
 if (!existsSync(webDistPath)) {
   throw new Error(`Built web app not found at ${webDistPath}; run npm run build first.`);
