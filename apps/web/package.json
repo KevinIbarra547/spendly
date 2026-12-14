@@ -19,6 +19,7 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
+    "lucide": "1.90.0",
     "three": "0.147.0"
   }
 }
