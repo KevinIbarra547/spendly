@@ -12,8 +12,20 @@
  */
 
 import { renderRealLifeSummaryFallback } from './fallback';
+import type { WorldSceneController } from './scene';
 
 const INLINE = 'box-sizing:border-box;';
+
+/**
+ * Controller for the most recently mounted world stage, resolved once the
+ * 3D scene is ready ('ready') or has fallen back ('failed'). Host pages use
+ * it to drive day playback; null when nothing is mounted yet.
+ */
+let activeController: Promise<WorldSceneController | null> | null = null;
+
+export function getActiveWorldController(): Promise<WorldSceneController | null> {
+  return activeController ?? Promise.resolve(null);
+}
 
 export function mountWorld(container: HTMLElement): void {
   if (mountedStages.has(container)) return; // Guard against a double mount.
@@ -62,7 +74,7 @@ export function mountWorld(container: HTMLElement): void {
   section.append(inner);
 
   container.append(section);
-  void bootstrapWorldScene(stage);
+  activeController = bootstrapWorldScene(stage);
 }
 
 /** Convenience attach into the page's <main>; no-op when there is none. */
@@ -79,12 +91,16 @@ const mountedStages = new Set<HTMLElement>();
  * dynamically. If any module in that subtree fails to resolve — for example a
  * renamed or missing placeholder model — the dynamic import rejects, the page
  * above survives untouched, and the Real-life summary fallback takes over.
+ * Resolves with the scene controller, or null when the scene fell back.
  */
-async function bootstrapWorldScene(stage: HTMLElement): Promise<void> {
+async function bootstrapWorldScene(stage: HTMLElement): Promise<WorldSceneController | null> {
   try {
     const { mountWorldScene } = await import('./scene');
-    mountWorldScene(stage, stage.querySelector('canvas') as HTMLCanvasElement);
+    const controller = mountWorldScene(stage, stage.querySelector('canvas') as HTMLCanvasElement);
+    const outcome = await controller.whenReady;
+    return outcome === 'ready' ? controller : null;
   } catch (error) {
     renderRealLifeSummaryFallback(stage, (error as Error)?.message ?? 'world module failed to load');
+    return null;
   }
 }
