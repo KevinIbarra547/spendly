@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Spendly — wallet engine preview (dev only)</title>
+  </head>
+  <!--
+    DEV-ONLY page: shows the merged #19 wallet engine (packages/engine: D2 rounding,
+    F1 ledger balance, F3 debt interest) running in the browser. Every number on this
+    page is computed by packages/engine; the page only formats and displays results.
+    Inputs are labelled sample values (mock data), nothing is saved or sent anywhere.
+    Run: cd apps/web && npm run dev -> http://localhost:5173/engine-dev.html
+  -->
+  <body style="margin: 0; font-family: Inter, system-ui, sans-serif; color: #172033; background: #f7f9fc">
+    <a class="skip-link" href="#engine-dev-root">Skip to preview</a>
+    <header style="padding: 24px">
+      <p style="margin: 0; color: #596579; font-size: 14px">
+        Dev-only wallet engine preview — sample data, not a player's wallet.
+        <a href="/" style="color: #2563eb">Back to home</a>
+      </p>
+    </header>
+    <main id="engine-dev-root" style="max-width: 880px; margin: 0 auto; padding: 0 24px 48px"></main>
+    <script type="module" src="/src/screens/engine-dev.ts"></script>
+  </body>
+</html>

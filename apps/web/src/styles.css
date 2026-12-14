@@ -307,3 +307,8 @@ h1 {
 .site-footer p {
   margin: 0;
 }
+
+.site-footer .dev-links {
+  margin-top: 8px;
+  font-size: 13px;
+}
