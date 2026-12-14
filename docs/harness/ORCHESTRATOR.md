@@ -163,6 +163,10 @@ You can call a member's agent onto a card by writing its tag in an issue comment
 Tags use an underscore on purpose: GitHub usernames cannot have one, so a tag can never ping a real stranger.
 Antigravity is a desktop IDE, so a tag cannot start it. Ethan opens the card in Antigravity himself.
 
+A **scheduled heartbeat** (an automatic run on a timer instead of a tag comment) counts as a tag, but only for owners
+whose role file allows it (for example Ethan at Level 2, `#87`). Every check in this section still applies: the card
+must be `ready` with a `difficulty:*` label and assigned to the owner by the folder owner.
+
 ### What happens when a tag is posted
 
 A workflow (`.github/workflows/agent-dispatch.yml`) reads every new issue comment. It starts the tagged agent **only if all of these are true**:
@@ -198,6 +202,10 @@ Keys never go in the repo or in an issue.
 - **An agent's PR counts as the card owner's PR.** GitHub shows a bot as the author, so it would let the owner approve
   their own agent's work. The PR body names the card owner, the workflow asks the area's normal or backup reviewer
   (never the owner), and the D3 guard does not count the owner's approval.
+- **An owner may run their agent under their own GitHub account** (a fine-grained personal token instead of the bot)
+  if their role file allows it. The card rules do not change; the only difference is that GitHub shows the owner as the
+  PR author, so GitHub's own rule already blocks them approving it. The D3 guard still does not count the owner's
+  approval, and the token is a repo-limited Actions secret that Kevin adds — never in the repo or an issue.
 
 ## 8. What the orchestrator never does
 
