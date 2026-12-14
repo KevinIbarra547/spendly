@@ -77,5 +77,6 @@ export function createRadioGroup(options: RadioGroupOptions): HTMLFieldSetElemen
 
 /** The selected value of a radio group, or null when nothing is selected. */
 export function getRadioValue(group: HTMLFieldSetElement): string | null {
-  return group.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? null;
+  const radios = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+  return radios.find((radio) => radio.checked)?.value ?? null;
 }

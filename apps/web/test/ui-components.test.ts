@@ -78,9 +78,7 @@ describe('RadioGroup', () => {
     const group = createRadioGroup({ name: 'pick', legend: 'Pick one', options, value: 'a', onChange });
     document.body.append(group); // radios only act as one group once they are in the document
     expect(getRadioValue(group)).toBe('a');
-    const b = group.querySelector<HTMLInputElement>('#pick-b')!;
-    b.checked = true;
-    b.dispatchEvent(new Event('change'));
+    group.querySelector<HTMLInputElement>('#pick-b')!.click(); // like a player choosing B
     expect(getRadioValue(group)).toBe('b');
     expect(onChange).toHaveBeenCalledWith('b');
   });
