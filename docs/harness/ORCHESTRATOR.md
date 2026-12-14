@@ -163,6 +163,11 @@ You can call a member's agent onto a card by writing its tag in an issue comment
 Tags use an underscore on purpose: GitHub usernames cannot have one, so a tag can never ping a real stranger.
 Antigravity is a desktop IDE, so a tag cannot start it. Ethan opens the card in Antigravity himself.
 
+**Heartbeat (scheduled start).** If a person's role file has a *Heartbeat* section, a scheduled run may start their
+agent on their assigned Ready cards. It counts the same as that person's tag: the four checks below and the table in
+"What the agent does after it starts" apply unchanged. An owner may also choose to run their agent under their own
+GitHub account (a fine-grained personal token stored as an Actions secret) instead of the bot; the role file says which.
+
 ### What happens when a tag is posted
 
 A workflow (`.github/workflows/agent-dispatch.yml`) reads every new issue comment. It starts the tagged agent **only if all of these are true**:
