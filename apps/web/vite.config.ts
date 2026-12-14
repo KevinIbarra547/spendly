@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         worldDev: fileURLToPath(new URL('world-dev.html', import.meta.url)),
+        engineDev: fileURLToPath(new URL('engine-dev.html', import.meta.url)),
       },
     },
   },
