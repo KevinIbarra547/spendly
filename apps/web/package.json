@@ -17,6 +17,7 @@
     "vite": "6.4.6"
   },
   "dependencies": {
+    "lucide": "1.90.0",
     "three": "0.147.0"
   }
 }
