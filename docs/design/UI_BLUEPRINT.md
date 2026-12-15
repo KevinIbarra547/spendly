@@ -28,6 +28,19 @@ Colors, radius, control height, page width and font come from SPEC.md A.18 and l
 - A.18 has no Game values yet for `border`, `primary-hover` or text on a primary button. Until it does, those keep the
   Real-life values, so Game screens must not rely on them.
 
+## Shared components
+
+Screens build from `apps/web/src/screens/ui/` (import from `screens/ui/index.ts`) instead of making their own.
+See them all, on both paths, at `/ui-dev.html` (dev server only).
+
+- **Button:** primary / secondary / ghost, disabled, and `setButtonBusy()` ("Working…" while a request runs).
+- **Card:** surface, border, 12px corners, optional heading.
+- **RadioGroup:** fieldset + legend with labelled native radios; `getRadioValue()`.
+- **TextField:** label, hint, error with `aria-describedby` / `aria-invalid`; `setFieldError()`.
+- **StatusPanel:** loading, empty, error (Retry + support code) and success states.
+- **Pill:** small label; the `mock` variant always adds "(Mock)".
+- **formatCents:** the one money formatter (integer cents → "$1.23"). Display only; never calculates.
+
 ---
 
 ## Original draft (Gemini)

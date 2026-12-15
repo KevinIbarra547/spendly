@@ -1,15 +1,6 @@
-import { createElement, Bot, Menu, X, type IconNode } from 'lucide';
+import { Bot, Menu, X } from 'lucide';
+import { icon } from '../ui';
 import { SECTIONS } from './sections';
-
-/** Renders a Lucide icon as a decorative SVG (labels always come from visible text). */
-export function icon(node: IconNode, size = 20): SVGElement {
-  const svg = createElement(node);
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  return svg;
-}
 
 const control =
   'inline-flex items-center justify-center gap-2 min-h-control rounded-control px-3 ' +
