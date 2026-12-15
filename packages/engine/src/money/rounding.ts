@@ -46,6 +46,11 @@ function toFraction(value: number | string | bigint): { num: bigint; den: bigint
   return { num: sign === "-" ? -num : num, den };
 }
 
+/** Parses a decimal string such as "310.326" into an exact fraction num/den (den > 0). */
+export function parseDecimal(value: string): { num: bigint; den: bigint } {
+  return toFraction(value);
+}
+
 /**
  * Rounds an amount expressed in cents (which may have a fractional part) to whole cents,
  * half away from zero: 0.5 → 1, −0.5 → −1, 2.5 → 3, 2.4999 → 2.
