@@ -22,7 +22,7 @@ describe('onboarding survey + path picker', () => {
 
   it('starts on step 1 with the three A.7 survey questions', async () => {
     await load();
-    expect(document.getElementById('step-label')!.textContent).toBe('Step 1 of 3');
+    expect(document.getElementById('step-label')!.textContent).toBe('Step 1 of 4');
     expect(document.querySelectorAll('fieldset')).toHaveLength(3);
   });
 
@@ -33,7 +33,7 @@ describe('onboarding survey + path picker', () => {
     const alert = document.querySelector('[role="alert"]')!;
     expect(alert.hasAttribute('hidden')).toBe(false);
     expect(alert.textContent).toContain('2 left');
-    expect(document.getElementById('step-label')!.textContent).toBe('Step 1 of 3');
+    expect(document.getElementById('step-label')!.textContent).toBe('Step 1 of 4');
   });
 
   it('full survey + Game path saves an OnboardingPatch-shaped draft to the mock', async () => {
@@ -42,10 +42,17 @@ describe('onboarding survey + path picker', () => {
     pick('experience-intermediate');
     pick('learningFocus-business');
     button('Continue').click();
-    expect(document.getElementById('step-label')!.textContent).toBe('Step 2 of 3');
+    expect(document.getElementById('step-label')!.textContent).toBe('Step 2 of 4');
 
     pick('playPath-game');
     expect(document.documentElement.dataset.path).toBe('game'); // live look preview
+    button('Continue').click();
+    await flush();
+    expect(document.getElementById('step-label')!.textContent).toBe('Step 3 of 4');
+
+    // Step 3 (card #136): pick a starter business.
+    pick('businessAction-catalog');
+    pick('catalogId-sticker-shop');
     button('Continue').click();
     await flush();
 
@@ -56,10 +63,12 @@ describe('onboarding survey + path picker', () => {
         learningFocus: 'business',
         surveySkipped: false,
         playPath: 'game',
+        selectedBusinessAction: 'catalog',
+        selectedBusinessCatalogId: 'sticker-shop',
       },
     ]);
-    expect(document.getElementById('step-label')!.textContent).toBe('Step 3 of 3');
-    // Step 3 must not claim the choices are saved: the preview only keeps them in memory.
+    expect(document.getElementById('step-label')!.textContent).toBe('Step 4 of 4');
+    // The summary step must not claim the choices are saved: the preview only keeps them in memory.
     expect(document.querySelector('h1')!.textContent).toBe('Preview complete');
     expect(document.querySelector('[data-preview-note]')!.textContent).toBe(
       "Your choices aren't saved in this preview.",
@@ -76,9 +85,19 @@ describe('onboarding survey + path picker', () => {
     expect(document.documentElement.dataset.path).toBeUndefined();
     button('Continue').click();
     await flush();
+    pick('businessAction-catalog');
+    pick('catalogId-lemonade-stand');
+    button('Continue').click();
+    await flush();
 
     expect(mock.mockOnboardingRequests).toEqual([
-      { experience: 'beginner', surveySkipped: true, playPath: 'real_life' },
+      {
+        experience: 'beginner',
+        surveySkipped: true,
+        playPath: 'real_life',
+        selectedBusinessAction: 'catalog',
+        selectedBusinessCatalogId: 'lemonade-stand',
+      },
     ]);
   });
 });

@@ -1,16 +1,18 @@
 /// <reference types="vite/client" />
 /**
- * Onboarding: survey + play-path picker (card #93, SPEC O2 / A.7 / A.18).
- * Step 1 survey (or skip) → step 2 Game/Real-life path → step 3 "business picker coming next".
+ * Onboarding: survey + play-path picker (card #93) + business picker (card #136), SPEC O2 / A.7 / A.18.
+ * Step 1 survey (or skip) → step 2 Game/Real-life path → step 3 business → step 4 → Lesson 0.
  * Saves only to a labelled MOCK; no network calls, no money, no game calculations.
  */
 import '../../styles.css';
 import { saveOnboardingDraft, type OnboardingDraft, type PlayPath } from '../mocks/onboarding';
 import { mountLessonZero } from '../lesson-zero/lesson-zero';
+import { fetchBusinessCatalog, mvpItems } from '../mocks/business-catalog';
+import { buildBusinessStep } from './business-step';
 import { createButton, createCard, createPill, createRadioGroup, getRadioValue, setButtonBusy } from '../ui';
 import { PATH_OPTIONS, SURVEY_QUESTIONS } from './questions';
 
-const TOTAL_STEPS = 3;
+const TOTAL_STEPS = 4;
 const root = document.getElementById('onboarding-root')!;
 const draft: OnboardingDraft = {};
 
@@ -28,7 +30,7 @@ root.append(shell);
 const main = shell.querySelector<HTMLElement>('#onboarding')!;
 const stepLabel = shell.querySelector<HTMLElement>('#step-label')!;
 
-/** Replaces the step content, updates "Step N of 3" and moves focus to the new heading. */
+/** Replaces the step content, updates "Step N of 4" and moves focus to the new heading. */
 function showStep(step: number, title: string, ...content: Node[]): void {
   stepLabel.textContent = `Step ${step} of ${TOTAL_STEPS}`;
   const heading = document.createElement('h1');
@@ -142,10 +144,7 @@ function pathStep(): void {
       return;
     }
     draft.playPath = path;
-    setButtonBusy(cont, true);
-    await saveOnboardingDraft(draft); // MOCK: stays in memory, no network request
-    setButtonBusy(cont, false);
-    doneStep();
+    void businessStep();
   });
 
   const content: Node[] = [];
@@ -160,13 +159,53 @@ function pathStep(): void {
   showStep(2, 'Pick your look', ...content);
 }
 
-// --- Step 3: placeholder until the business picker card ---
-function doneStep(): void {
+// --- Step 3: choose a business (card #136) ---
+async function businessStep(): Promise<void> {
+  const catalog = await fetchBusinessCatalog(); // MOCK GET /business-catalog
+  const step = buildBusinessStep(mvpItems(catalog), draft);
+
+  const error = note('', 'text-danger font-semibold');
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+
   const back = createButton({ label: 'Back', variant: 'secondary', onClick: () => pathStep() });
-  // SPEC order is path -> business -> Lesson 0. Until the business picker card exists,
-  // this button stands in for "business chosen" and opens Lesson 0 (card #94).
+  const cont = createButton({ label: 'Continue' });
+  cont.addEventListener('click', async () => {
+    const { choice, problems } = step.read();
+    if (!choice) {
+      error.textContent = problems.join(' ');
+      error.hidden = false;
+      return;
+    }
+    draft.selectedBusinessAction = choice.action;
+    if (choice.action === 'catalog') {
+      draft.selectedBusinessCatalogId = choice.catalogId;
+      delete draft.customBusinessDraft;
+    } else {
+      draft.customBusinessDraft = choice.custom;
+      delete draft.selectedBusinessCatalogId;
+    }
+    setButtonBusy(cont, true);
+    await saveOnboardingDraft(draft); // MOCK: stays in memory, no network request
+    setButtonBusy(cont, false);
+    doneStep();
+  });
+
+  showStep(
+    3,
+    'Choose your business',
+    note('Pick what you want to run. You open it after Lesson 0, once you have your starting cash.'),
+    ...step.nodes,
+    error,
+    buttonRow(cont, back),
+  );
+}
+
+// --- Step 4: summary, then Lesson 0 ---
+function doneStep(): void {
+  const back = createButton({ label: 'Back', variant: 'secondary', onClick: () => void businessStep() });
   const lesson = createButton({
-    label: 'Start Lesson 0',
+    label: 'Continue to Lesson 0',
     onClick: () => {
       stepLabel.textContent = 'Lesson 0';
       mountLessonZero(main, () => {
@@ -180,9 +219,9 @@ function doneStep(): void {
   const content: Node[] = [
     notSaved,
     createCard({
-      heading: 'Next: choose your business',
+      heading: 'Next: Lesson 0',
       headingLevel: 2,
-      body: 'Coming next: pick one of the starter businesses, make your own, or suggest one. For now you can go straight to Lesson 0.',
+      body: 'A short introduction to how Spendly works. When you finish it, you get your starting cash.',
     }),
     buttonRow(lesson, back),
   ];
@@ -197,7 +236,7 @@ function doneStep(): void {
     box.append(createPill('Onboarding draft that would be saved', 'mock'), pre);
     content.push(box);
   }
-  showStep(3, 'Preview complete', ...content);
+  showStep(4, 'Preview complete', ...content);
 }
 
 surveyStep();
