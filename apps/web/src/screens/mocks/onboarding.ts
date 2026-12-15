@@ -38,7 +38,17 @@ export type OnboardingPatch = {
  * `primaryGoal` or `learningFocus`, so they stay empty here (open question on #93).
  */
 export type OnboardingDraft = Partial<
-  Pick<OnboardingPatch, 'primaryGoal' | 'experience' | 'learningFocus' | 'playPath' | 'surveySkipped'>
+  Pick<
+    OnboardingPatch,
+    | 'primaryGoal'
+    | 'experience'
+    | 'learningFocus'
+    | 'playPath'
+    | 'surveySkipped'
+    | 'selectedBusinessAction'
+    | 'selectedBusinessCatalogId'
+    | 'customBusinessDraft'
+  >
 >;
 
 /** MOCK save: records the draft in memory only. No network request is made. */
