@@ -6,6 +6,7 @@
  */
 import '../../styles.css';
 import { saveOnboardingDraft, type OnboardingDraft, type PlayPath } from '../mocks/onboarding';
+import { mountLessonZero } from '../lesson-zero/lesson-zero';
 import { createButton, createCard, createPill, createRadioGroup, getRadioValue, setButtonBusy } from '../ui';
 import { PATH_OPTIONS, SURVEY_QUESTIONS } from './questions';
 
@@ -162,6 +163,17 @@ function pathStep(): void {
 // --- Step 3: placeholder until the business picker card ---
 function doneStep(): void {
   const back = createButton({ label: 'Back', variant: 'secondary', onClick: () => pathStep() });
+  // SPEC order is path -> business -> Lesson 0. Until the business picker card exists,
+  // this button stands in for "business chosen" and opens Lesson 0 (card #94).
+  const lesson = createButton({
+    label: 'Start Lesson 0',
+    onClick: () => {
+      stepLabel.textContent = 'Lesson 0';
+      mountLessonZero(main, () => {
+        location.href = '/app.html#home';
+      });
+    },
+  });
   // The mock keeps choices in memory only (a refresh loses them), so don't claim they are saved.
   const notSaved = note("Your choices aren't saved in this preview.", 'font-semibold');
   notSaved.dataset.previewNote = '';
@@ -170,9 +182,9 @@ function doneStep(): void {
     createCard({
       heading: 'Next: choose your business',
       headingLevel: 2,
-      body: 'Coming next: pick one of the starter businesses, make your own, or suggest one.',
+      body: 'Coming next: pick one of the starter businesses, make your own, or suggest one. For now you can go straight to Lesson 0.',
     }),
-    buttonRow(back),
+    buttonRow(lesson, back),
   ];
 
   if (import.meta.env.DEV) {
