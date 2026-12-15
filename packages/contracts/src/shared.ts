@@ -37,3 +37,39 @@ export const ConsumerReasonCode = z.enum([
 ]);
 
 export const CustomerArchetype = z.enum(["bargain_hunter", "loyal_regular", "premium_buyer"]);
+
+/** Non-negative integer count (visitors, units, indexes). */
+const Count = z.number().int().nonnegative();
+
+/** A.22 `ConsumerSummary`. `outcomesByReason` is a partial map: only reason codes that occurred need a key. */
+export const ConsumerSummary = z
+  .object({
+    assignedVisitors: Count,
+    purchaseIntents: Count,
+    fulfilledPurchases: Count,
+    outcomesByReason: z
+      .object(
+        Object.fromEntries(ConsumerReasonCode.options.map((code) => [code, Count.optional()])) as Record<
+          z.infer<typeof ConsumerReasonCode>,
+          z.ZodOptional<typeof Count>
+        >,
+      )
+      .strict(),
+  })
+  .strict();
+
+/**
+ * A.22 `VisitPlaybackItem`: one anonymous visitor for the BU6 world playback.
+ * Exactly these four keys. `.strict()` rejects agent IDs, epsilon, relationship values or anything else (BU4).
+ */
+export const VisitPlaybackItem = z
+  .object({
+    visitorIndex: Count,
+    archetype: CustomerArchetype,
+    reasonCode: ConsumerReasonCode,
+    units: Count,
+  })
+  .strict();
+
+export type ConsumerSummary = z.infer<typeof ConsumerSummary>;
+export type VisitPlaybackItem = z.infer<typeof VisitPlaybackItem>;
