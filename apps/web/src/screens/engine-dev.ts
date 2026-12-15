@@ -2,7 +2,8 @@
  * Entry for the dev-only wallet engine preview (`apps/web/engine-dev.html`).
  *
  * Shows the #19 engine functions from `packages/engine` working in the browser:
- * D2 rounding, F1 ledger balance and F3 weekly debt interest. All money math is done
+ * D2 rounding, F1 ledger balance and F3 weekly debt interest, plus the Formula explorer
+ * (card #102, `engine-lab/`). All money math is done
  * by the engine; this file only builds the page and formats cents for display.
  * The sample ledger below is MOCK DATA for the preview, not a real player's wallet.
  */
@@ -14,6 +15,8 @@ import {
   type LedgerEntryInput,
 } from '../../../../packages/engine/src/index.js';
 import { formatCents } from './format-cents';
+import { mountFormulaExplorer } from './engine-lab/explorer';
+import '../styles.css';
 
 /** MOCK DATA: a sample day of postings (signed integer cents, A.22 LedgerTag values). */
 const SAMPLE_START_CENTS = 10000;
@@ -38,20 +41,20 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-const CARD = 'background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:20px 24px;margin:0 0 20px;';
-const CELL = 'text-align:left;padding:6px 10px;border-bottom:1px solid #eef1f6;font-variant-numeric:tabular-nums;';
+const CARD = 'background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:0 0 20px;';
+const CELL = 'text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;';
 
 function section(title: string, blurb: string): HTMLElement {
   const s = el('section', undefined, CARD);
   s.append(el('h2', title, 'margin:0 0 4px;font-size:20px;'));
-  s.append(el('p', blurb, 'margin:0 0 16px;color:#596579;font-size:14px;'));
+  s.append(el('p', blurb, 'margin:0 0 16px;color:var(--muted);font-size:14px;'));
   return s;
 }
 
 function table(headers: string[], rows: string[][]): HTMLTableElement {
   const t = el('table', undefined, 'border-collapse:collapse;width:100%;font-size:14px;');
   const head = t.createTHead().insertRow();
-  for (const h of headers) head.append(el('th', h, CELL + 'color:#596579;font-weight:600;'));
+  for (const h of headers) head.append(el('th', h, CELL + 'color:var(--muted);font-weight:600;'));
   const body = t.createTBody();
   for (const r of rows) {
     const tr = body.insertRow();
@@ -86,7 +89,7 @@ function mountLedger(root: HTMLElement): void {
 }
 
 function numberInput(id: string, value: string): HTMLInputElement {
-  const input = el('input', undefined, 'padding:6px 8px;border:1px solid #c9d2df;border-radius:8px;font-size:14px;width:180px;');
+  const input = el('input', undefined, 'padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:180px;background:var(--surface);color:var(--text);');
   input.type = 'number';
   input.step = '1';
   input.id = id;
@@ -118,17 +121,17 @@ function mountInterest(root: HTMLElement): void {
     try {
       const charge = weeklyDebtInterestCents(Number(balance.value), Number(turn.value));
       out.textContent = `Interest charge: ${formatCents(charge)} (posted as a debt_interest debit)`;
-      out.style.color = '#172033';
+      out.style.color = 'var(--text)';
     } catch (err) {
       out.textContent = `Engine rejected the input: ${(err as Error).message}`;
-      out.style.color = '#b42318';
+      out.style.color = 'var(--danger)';
     }
   };
   form.addEventListener('input', update);
   form.addEventListener('submit', (e) => e.preventDefault());
   update();
   s.append(form, out);
-  s.append(el('p', 'SPEC.md test vector: −$100.00 at turn 7 → $0.23.', 'margin:8px 0 0;color:#596579;font-size:13px;'));
+  s.append(el('p', 'SPEC.md test vector: −$100.00 at turn 7 → $0.23.', 'margin:8px 0 0;color:var(--muted);font-size:13px;'));
   root.append(s);
 }
 
@@ -144,4 +147,5 @@ if (root) {
   mountLedger(root);
   mountInterest(root);
   mountRounding(root);
+  mountFormulaExplorer(root);
 }

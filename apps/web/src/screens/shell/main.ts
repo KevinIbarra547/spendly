@@ -1,4 +1,6 @@
 import '../../styles.css';
+import { mountHome } from '../home';
+import { scenarioFromUrl } from '../mocks/dashboard';
 import { setupCoach } from './coach';
 import { renderShell } from './layout';
 import { setupNav } from './nav';
@@ -15,4 +17,15 @@ if (root) {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !closeDrawer()) closeCoach();
   });
+
+  // Home screen (card #95) from the MOCK dashboard; `?mock=empty|error|loading` shows other states.
+  const homeSection = root.querySelector<HTMLElement>('[data-screen="home"]');
+  if (homeSection) {
+    void mountHome(
+      homeSection,
+      { wallet: root.querySelector('#header-wallet'), day: root.querySelector('#header-day') },
+      { openCoach: () => root.querySelector<HTMLButtonElement>('#coach-open')?.click() },
+      scenarioFromUrl(location.search),
+    );
+  }
 }
