@@ -20,6 +20,7 @@
     "vitest": "4.1.12"
   },
   "dependencies": {
+    "@spendly/contracts": "*",
     "lucide": "1.90.0",
     "three": "0.147.0"
   }
