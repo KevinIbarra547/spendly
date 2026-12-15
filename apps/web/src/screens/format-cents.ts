@@ -1,15 +1,15 @@
 /**
- * Display-only: formats signed integer cents (A.22 `MoneyCents`) as dollars, e.g. -855 -> "−$8.55".
- * Uses integer division and remainder only; it never rounds or changes an amount.
- * All money math stays in `packages/engine`.
+ * Display-only: formats signed integer cents (A.22 `MoneyCents`) as US dollars, e.g. -855 -> "-$8.55".
+ * Uses `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })` exactly as SPEC A.18
+ * requires (decision recorded on #96). It never changes an amount: dividing a safe integer by 100
+ * and showing 2 decimals is exact for any value this game can hold. All money math stays in
+ * `packages/engine`.
  */
+const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 export function formatCents(cents: number): string {
   if (!Number.isSafeInteger(cents)) {
     throw new TypeError(`cents must be a safe integer, got ${String(cents)}`);
   }
-  const sign = cents < 0 ? '−' : '';
-  const abs = Math.abs(cents);
-  const dollars = Math.trunc(abs / 100);
-  const rest = String(abs % 100).padStart(2, '0');
-  return `${sign}$${dollars.toLocaleString('en-US')}.${rest}`;
+  return USD.format(cents / 100);
 }
