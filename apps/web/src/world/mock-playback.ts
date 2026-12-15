@@ -28,3 +28,22 @@ export const MOCK_VISIT_PLAYBACK: readonly VisitPlaybackItem[] = [
 
 /** Mock turn id — seeds the visual variety (BU6 AC 9). */
 export const MOCK_TURN_ID = 'mock-turn-001';
+
+/** Mock turn number for the default open day — not a bills-due turn (BU6 AC 7). */
+export const MOCK_TURN_NUMBER = 12;
+
+/**
+ * Mock closed day: every visitor the engine "reported" was turned away by
+ * `business_closed`, so the world plays the shop as closed (BU6 AC 7).
+ */
+export const MOCK_CLOSED_VISIT_PLAYBACK: readonly VisitPlaybackItem[] = [
+  { visitorIndex: 0, archetype: 'bargain_hunter', reasonCode: 'business_closed', units: 0 },
+  { visitorIndex: 1, archetype: 'loyal_regular', reasonCode: 'business_closed', units: 0 },
+  { visitorIndex: 2, archetype: 'premium_buyer', reasonCode: 'business_closed', units: 0 },
+];
+
+/**
+ * Mock bills-due day: the open day replayed on a bills-due turn, so the
+ * world shows the bills-due placard (BU6 AC 7).
+ */
+export const MOCK_BILLS_DUE_TURN_NUMBER = 30;
