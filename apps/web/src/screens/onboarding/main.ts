@@ -162,7 +162,11 @@ function pathStep(): void {
 // --- Step 3: placeholder until the business picker card ---
 function doneStep(): void {
   const back = createButton({ label: 'Back', variant: 'secondary', onClick: () => pathStep() });
+  // The mock keeps choices in memory only (a refresh loses them), so don't claim they are saved.
+  const notSaved = note("Your choices aren't saved in this preview.", 'font-semibold');
+  notSaved.dataset.previewNote = '';
   const content: Node[] = [
+    notSaved,
     createCard({
       heading: 'Next: choose your business',
       headingLevel: 2,
@@ -181,7 +185,7 @@ function doneStep(): void {
     box.append(createPill('Onboarding draft that would be saved', 'mock'), pre);
     content.push(box);
   }
-  showStep(3, 'Your choices are saved', ...content);
+  showStep(3, 'Preview complete', ...content);
 }
 
 surveyStep();

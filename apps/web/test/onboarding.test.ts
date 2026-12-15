@@ -59,6 +59,12 @@ describe('onboarding survey + path picker', () => {
       },
     ]);
     expect(document.getElementById('step-label')!.textContent).toBe('Step 3 of 3');
+    // Step 3 must not claim the choices are saved: the preview only keeps them in memory.
+    expect(document.querySelector('h1')!.textContent).toBe('Preview complete');
+    expect(document.querySelector('[data-preview-note]')!.textContent).toBe(
+      "Your choices aren't saved in this preview.",
+    );
+    expect(document.body.textContent).not.toContain('Your choices are saved');
   });
 
   it('Skip survey sets beginner + surveySkipped only (SPEC A.7) and shows the locked note', async () => {
