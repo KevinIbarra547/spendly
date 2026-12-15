@@ -53,7 +53,7 @@ Filing a card is how you **assign a task to another member**. You do not need to
    (`packages/contracts/`) first. Link the cards with *Dependencies*.
 5. **Use GitHub to show who has it:** put the owner in **Assignees**, add the `area:*` and `difficulty:*` labels,
    and put the card in the board column (Backlog → Ready → In Progress → Blocked → In Review → Done).
-6. **Nobody reviews their own card's PR.** Agents never approve. The reviewer comes from SPEC.md *Reviewer routing*.
+6. **Nobody reviews their own card's PR.** Agents never approve — with one exception: **Jarvis** (`.github/agents/jarvis.md`), Myles's review-and-merge assistant, may approve and merge **D1–D2** PRs. D3 always waits for a human teammate, and a `393460-ai`-authored PR can never be approved by Jarvis (it runs through that account). The reviewer for everyone else comes from SPEC.md *Reviewer routing*.
 
 | Area label | Owner (assignee) | Owner's agent | Normal reviewer | Backup (labels + review) |
 |---|---|---|---|---|
@@ -159,6 +159,7 @@ You can call a member's agent onto a card by writing its tag in an issue comment
 | `@ethan_agent` | Ethan's agent | Claude Code by default; add a word to pick another: `@ethan_agent codex`, `@ethan_agent gemini` |
 | `@cheyenne_agent` | Cheyenne's agent | Mistral Vibe if it can run headless in Actions; otherwise the workflow replies "Cheyenne, open this card in Vibe on your computer" |
 | `@myles_agent` | Myles's agent | Codex (GitHub Action) |
+| `@jarvis_agent` | Jarvis (ChatGPT, review-and-merge assistant for D1–D2; see `.github/agents/jarvis.md`) | runs through Myles's account — not dispatchable by tag; Myles starts it |
 
 Tags use an underscore on purpose: GitHub usernames cannot have one, so a tag can never ping a real stranger.
 Antigravity is a desktop IDE, so a tag cannot start it. Ethan opens the card in Antigravity himself.
@@ -189,7 +190,7 @@ What it does depends on the owner's autonomy level (`AUTONOMY.md`) and the card'
 | Step 1 | Reads the card and its spec sections. Comments with a plan, the branch name and the model tier it will use | Same |
 | Step 2 | **Stops and waits** for the owner to reply `go` on the issue (this counts as the human running `/start-task`) | Starts building straight away |
 | Step 3 | Builds only inside *Scope*, runs the tests, opens a PR that says `Closes #<issue>` | Same |
-| Never | Approves or merges, works outside *Scope*, or reads secrets beyond its own API key | Same |
+| Never | Approves or merges (sole exception: Jarvis, per `.github/agents/jarvis.md`), works outside *Scope*, or reads secrets beyond its own API key | Same |
 
 The model tier comes from the card's difficulty (section 4 table). Each person uses **their own API key** for their own tool (e.g. `KEVIN_ANTHROPIC_KEY`, `ETHAN_GEMINI_KEY`), stored as a GitHub **Actions secret** that Kevin (the repo owner) adds. The workflow uses only the tagged person's key.
 Keys never go in the repo or in an issue.
