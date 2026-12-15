@@ -54,10 +54,9 @@ function businessCard(b: BusinessSummary): HTMLElement {
 
 /** Renders the loaded Home screen into `container`. */
 export function renderHome(container: HTMLElement, data: DashboardResponse, actions: HomeActions): void {
+  // The "Home" heading lives outside this content (see mountHome), so it never disappears.
   const page = el('div', 'max-w-page mx-auto p-4 md:p-6 flex flex-col gap-6');
-  const title = el('h2', 'sr-only', 'Home');
-  title.id = 'view-home'; // the shell's Home section is labelled by this id
-  page.append(title, createPill('Sample data', 'mock'));
+  page.append(createPill('Sample data', 'mock'));
 
   // Wallet + day. Paper portfolio is a separate card: SPEC keeps it apart from the wallet.
   const top = el('div', 'grid gap-4 md:grid-cols-2');
