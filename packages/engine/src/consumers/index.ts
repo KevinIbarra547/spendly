@@ -24,3 +24,14 @@ export {
   type VisitReasonCode,
 } from "./learning.js";
 export { formatScore, quantizeScore } from "./quantize.js";
+export {
+  runDayVisits,
+  type DayCapacity,
+  type DayConsumerSummary,
+  type DayVisitBusinessInput,
+  type DayVisitBusinessResult,
+  type DayVisitInput,
+  type DayVisitResult,
+  type VisitOutcome,
+  type VisitPlaybackEntry,
+} from "./dayVisits.js";
