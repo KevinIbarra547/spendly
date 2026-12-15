@@ -25,3 +25,4 @@ export * from "./business/index.js";
 export * from "./loans/index.js";
 export * from "./savings/index.js";
 export * from "./reports/index.js";
+export * from "./stocks/index.js";
