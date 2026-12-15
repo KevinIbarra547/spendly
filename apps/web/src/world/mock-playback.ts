@@ -5,10 +5,10 @@
  * (8 visitors/day) purely so the BU6 playback machine has something to play.
  * None of it is a game result, nothing is posted anywhere, and it is replaced
  * wholesale by Ethan's `AdvanceTurnResponse.visitPlayback` (A.22) when the
- * engine API exists. The types are mirrors of A.22 — see playback.ts.
+ * engine API exists. The types come from @spendly/contracts (A.22) — see playback.ts.
  */
 
-import type { VisitPlaybackItem } from './playback';
+import type { VisitPlaybackItem } from '@spendly/contracts';
 
 /**
  * One deterministic mock day: 8 visitors covering every `ConsumerReasonCode`

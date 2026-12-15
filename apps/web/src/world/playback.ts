@@ -4,30 +4,22 @@
  * Pure, DOM-free and three.js-free: it turns one engine turn result's
  * `visitPlayback` list into a deterministic timeline of what the 3D world
  * shows. It never decides who buys, prices, stock or money — the engine's
- * `reasonCode` is the only truth (apps/web/src/world/AGENTS.md). Ethan's real
- * `AdvanceTurnResponse` will replace the mock input without renames, because
- * the types below mirror Appendix A.22 exactly.
+ * `reasonCode` is the only truth (apps/web/src/world/AGENTS.md). The A.22
+ * types come from @spendly/contracts (#117), so Ethan's real
+ * `AdvanceTurnResponse` (PR #112 schemas) replaces the mock input without
+ * renames.
  */
+import {
+  ConsumerReasonCode,
+  CustomerArchetype,
+  VisitPlaybackItem as VisitPlaybackItemSchema,
+} from '@spendly/contracts';
+import type { VisitPlaybackItem } from '@spendly/contracts';
 
-/** Mirror of A.22 `ConsumerReasonCode` (replace with @spendly/contracts when Ethan publishes it). */
-export type ConsumerReasonCode =
-  | 'bought'
-  | 'price_rejected'
-  | 'over_budget'
-  | 'out_of_stock'
-  | 'service_capacity_full'
-  | 'business_closed';
-
-/** Mirror of A.22 `CustomerArchetype`. */
-export type CustomerArchetype = 'bargain_hunter' | 'loyal_regular' | 'premium_buyer';
-
-/** Mirror of A.22 `VisitPlaybackItem` — anonymous: no agent IDs, epsilon or relationship values. */
-export interface VisitPlaybackItem {
-  visitorIndex: number;
-  archetype: CustomerArchetype;
-  reasonCode: ConsumerReasonCode;
-  units: number;
-}
+/** A.22 value unions, inferred from the contract's Zod enum schemas — no mirrored literal lists. */
+export type ConsumerReasonCode = (typeof ConsumerReasonCode)['options'][number];
+export type CustomerArchetype = (typeof CustomerArchetype)['options'][number];
+export type { VisitPlaybackItem };
 
 /** What the playback machine consumes: one completed turn (mock today, engine later). */
 export interface PlaybackInput {
@@ -142,20 +134,11 @@ export function makeVisitorVariety(turnId: string, visitorIndex: number): Visito
   };
 }
 
-const ARCHETYPES: ReadonlySet<string> = new Set(['bargain_hunter', 'loyal_regular', 'premium_buyer']);
-const REASON_CODES: ReadonlySet<string> = new Set([
-  'bought',
-  'price_rejected',
-  'over_budget',
-  'out_of_stock',
-  'service_capacity_full',
-  'business_closed',
-]);
-
 /**
- * Validates the playback input shape (mirrors of the A.22 types). Anything
- * malformed throws `PlaybackValidationError` so the caller can show the
- * Real-life summary fallback instead of a broken day (BU6 AC 10).
+ * Validates the playback input shape against the A.22 contract schemas from
+ * @spendly/contracts. Anything malformed throws `PlaybackValidationError` so
+ * the caller can show the Real-life summary fallback instead of a broken day
+ * (BU6 AC 10).
  */
 export function validatePlaybackInput(input: PlaybackInput): VisitPlaybackItem[] {
   if (typeof input.turnId !== 'string' || input.turnId.length === 0) {
@@ -166,19 +149,14 @@ export function validatePlaybackInput(input: PlaybackInput): VisitPlaybackItem[]
   }
   const seen = new Set<number>();
   for (const item of input.visitPlayback) {
-    if (
-      item === null || typeof item !== 'object' ||
-      !Number.isInteger(item.visitorIndex) || item.visitorIndex < 0 ||
-      !ARCHETYPES.has(item.archetype) ||
-      !REASON_CODES.has(item.reasonCode) ||
-      !Number.isInteger(item.units) || item.units < 0
-    ) {
+    const parsed = VisitPlaybackItemSchema.safeParse(item);
+    if (!parsed.success) {
       throw new PlaybackValidationError(`Malformed visitPlayback item: ${JSON.stringify(item)}`);
     }
-    if (seen.has(item.visitorIndex)) {
-      throw new PlaybackValidationError(`Duplicate visitorIndex ${item.visitorIndex}`);
+    if (seen.has(parsed.data.visitorIndex)) {
+      throw new PlaybackValidationError(`Duplicate visitorIndex ${parsed.data.visitorIndex}`);
     }
-    seen.add(item.visitorIndex);
+    seen.add(parsed.data.visitorIndex);
   }
   // Visits play in visitorIndex order (BU6 AC 2), whatever order they arrived in.
   return [...input.visitPlayback].sort((a, b) => a.visitorIndex - b.visitorIndex);

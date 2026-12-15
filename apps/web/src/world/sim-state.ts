@@ -16,8 +16,11 @@
  * It is never posted anywhere yet — `apps/server/` has no API to receive it.
  */
 
-/** Archetypes from Appendix A.2 customer profiles (40/40/20 pool, F25). */
-export type ShopperArchetype = 'bargain_hunter' | 'loyal_regular' | 'premium_buyer';
+/** Archetypes from Appendix A.2 customer profiles (40/40/20 pool, F25); same values as A.22 `CustomerArchetype`. */
+import { CustomerArchetype } from '@spendly/contracts';
+import type { VisitPlaybackItem } from '@spendly/contracts';
+
+export type ShopperArchetype = (typeof CustomerArchetype)['options'][number];
 
 /** Base model from the Appendix A.2 catalog. */
 export type BusinessModel = 'online' | 'physical';
@@ -110,7 +113,9 @@ export interface TurnRequest {
 /**
  * Sketch of what the engine returns and the world plays back (BU6 folder
  * rules: playback reads `visitPlayback`, `eventId`, business state; the
- * engine's `reasonCode` is the truth). Ethan's backend finalizes this shape.
+ * engine's `reasonCode` is the truth). The playback list is the A.22
+ * anonymous `VisitPlaybackItem` from @spendly/contracts; Ethan's real
+ * `AdvanceTurnResponse` (PR #112) finalizes the rest of the shape.
  */
 export interface TurnResult {
   turn_number: number;
@@ -118,14 +123,8 @@ export interface TurnResult {
   /** Wallet balance after the engine posts the turn (F1 `W_t+1`). */
   wallet_after_cents: number;
   event_id: string | null;
-  visit_playback: Array<{
-    visitor_index: number;
-    agent_id: string;
-    archetype: ShopperArchetype;
-    bought: boolean;
-    /** The engine's decision reason is the only truth the world displays. */
-    reason_code: string;
-  }>;
+  /** A.22 `VisitPlaybackItem` — anonymous: no agent IDs, epsilon or relationship values. */
+  visitPlayback: VisitPlaybackItem[];
 }
 
 /** Engine economy constants (Spendly_Engine_Expressions.md Where tables). */

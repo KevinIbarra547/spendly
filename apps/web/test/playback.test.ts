@@ -228,6 +228,15 @@ describe('playback duration and fallback (BU6 AC 2 and AC 10)', () => {
       .toThrow(PlaybackValidationError);
   });
 
+  it('rejects items the A.22 contract rejects: extra keys (agent IDs) and fractional units', () => {
+    // The contract is .strict(): any extra key — an agent ID, epsilon, anything — fails.
+    expect(() =>
+      planOf([{ visitorIndex: 0, archetype: 'bargain_hunter', reasonCode: 'bought', units: 1, agentId: 'a-1' } as VisitPlaybackItem]),
+    ).toThrow(PlaybackValidationError);
+    expect(() => planOf([{ visitorIndex: 0, archetype: 'bargain_hunter', reasonCode: 'bought', units: 0.5 }]))
+      .toThrow(PlaybackValidationError);
+  });
+
   it('missing turnId is rejected', () => {
     expect(() => buildPlaybackPlan({ turnId: '', visitPlayback: [visitor(0, 'bought')] }))
       .toThrow(PlaybackValidationError);
