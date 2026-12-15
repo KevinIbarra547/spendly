@@ -15,6 +15,11 @@ on that issue counts as running `/start-task`. Only the card's Owner (the GitHub
 **Never automated at any level:** approving or merging into `main`, changing protected flows without a named task,
 changing `SPEC.md` rules, touching secrets, or changing repository settings.
 
+**One scoped exception — Jarvis (task #138):** Jarvis (`.github/agents/jarvis.md`), Myles's review-and-merge
+assistant running through `393460-ai`, may approve and merge **D1–D2** PRs. Everything in the line above still
+holds: D3 approval/merge stays human, `393460-ai`-authored PRs can never be approved by Jarvis (GitHub blocks
+self-approval), and protected flows, `SPEC.md` rules, secrets and repository settings are never automated.
+
 **Moving up a level** (Myles records it in the role file through a PR the person approves):
 - Level 1 → 2: at least 5 merged PRs through the loop, none reverted, no loop-check failures in the last 3.
 - Level 2 → 3: at least 10 more merged PRs, none reverted, and the area has protected-flow tests.
