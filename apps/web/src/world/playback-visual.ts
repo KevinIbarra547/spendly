@@ -23,6 +23,8 @@ const DOOR_POSITION = new THREE.Vector3(-1.6, 0, 1.5);
 const CLOSED_WALK_END = new THREE.Vector3(-6.5, 0, 1.2);
 const OFFSIDE_POSITION = new THREE.Vector3(3.0, 0, 3.6);
 const SIGN_POSITION = new THREE.Vector3(-1.6, 1.9, 1.35);
+/** Bills-due placard, beside the shop front so it never covers the door signs. */
+const BILLS_DUE_SIGN_POSITION = new THREE.Vector3(-2.75, 1.4, 1.35);
 
 /** Archetype tint: a hint of difference between shoppers, from archetype only. */
 const ARCHETYPE_TINT: Record<string, number> = {
@@ -58,29 +60,60 @@ interface VisitorActor {
   baseYaw: number;
 }
 
-/** Builds a "SOLD OUT" sign as a canvas-textured plane (procedural, no asset). */
-function createSoldOutSign(): THREE.Mesh {
+/**
+ * Builds a canvas-textured sign plane (procedural, no asset). Shared by the
+ * sold-out sign, the closed sign (BU6 AC 7) and the bills-due placard.
+ */
+function createSignMesh(
+  text: string,
+  background: string,
+  border: string,
+  width: number,
+  height: number,
+  fontSize: number,
+): THREE.Mesh {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 128;
   const context = canvas.getContext('2d') as CanvasRenderingContext2D;
-  context.fillStyle = '#7f1d1d';
+  context.fillStyle = background;
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.strokeStyle = '#fecaca';
+  context.strokeStyle = border;
   context.lineWidth = 8;
   context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-  context.fillStyle = '#fecaca';
-  context.font = 'bold 44px Inter, system-ui, sans-serif';
+  context.fillStyle = border;
+  context.font = `bold ${fontSize}px Inter, system-ui, sans-serif`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillText('SOLD OUT', canvas.width / 2, canvas.height / 2);
+  context.fillText(text, canvas.width / 2, canvas.height / 2);
 
   const texture = new THREE.CanvasTexture(canvas);
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.3, 0.65),
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(width, height),
     new THREE.MeshBasicMaterial({ map: texture, transparent: false }),
   );
+}
+
+/** Builds a "SOLD OUT" sign shown while an out_of_stock visitor decides. */
+function createSoldOutSign(): THREE.Mesh {
+  const mesh = createSignMesh('SOLD OUT', '#7f1d1d', '#fecaca', 1.3, 0.65, 44);
   mesh.position.copy(SIGN_POSITION);
+  mesh.visible = false;
+  return mesh;
+}
+
+/** Builds a "CLOSED" sign shown for the whole playback of a closed day (BU6 AC 7). */
+function createClosedSign(): THREE.Mesh {
+  const mesh = createSignMesh('CLOSED', '#450a0a', '#fca5a5', 1.3, 0.65, 48);
+  mesh.position.copy(SIGN_POSITION);
+  mesh.visible = false;
+  return mesh;
+}
+
+/** Builds a "BILLS DUE" placard shown when the turn is a bills-due turn (BU6 AC 7). */
+function createBillsDueSign(): THREE.Mesh {
+  const mesh = createSignMesh('BILLS DUE', '#92400e', '#fde68a', 1.05, 0.5, 36);
+  mesh.position.copy(BILLS_DUE_SIGN_POSITION);
   mesh.visible = false;
   return mesh;
 }
@@ -139,6 +172,13 @@ export function startPlayback(deps: PlaybackSceneDeps, plan: PlaybackPlan): Play
 
   const sign = createSoldOutSign();
   scene.add(sign);
+  // BU6 AC 7: closed sign for a closed day, bills-due placard on turns 30/60/90.
+  const closedSign = createClosedSign();
+  closedSign.visible = plan.shopState === 'closed';
+  scene.add(closedSign);
+  const billsDueSign = createBillsDueSign();
+  billsDueSign.visible = plan.billsDue;
+  scene.add(billsDueSign);
   const templateWasVisible = customerTemplate.visible;
   customerTemplate.visible = false;
 
@@ -278,6 +318,12 @@ export function startPlayback(deps: PlaybackSceneDeps, plan: PlaybackPlan): Play
     (sign.material as THREE.MeshBasicMaterial).map?.dispose();
     (sign.material as THREE.MeshBasicMaterial).dispose();
     sign.geometry.dispose();
+    for (const extra of [closedSign, billsDueSign]) {
+      scene.remove(extra);
+      (extra.material as THREE.MeshBasicMaterial).map?.dispose();
+      (extra.material as THREE.MeshBasicMaterial).dispose();
+      extra.geometry.dispose();
+    }
     customerTemplate.visible = templateWasVisible;
     finished = true;
     render();

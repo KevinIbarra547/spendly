@@ -12,8 +12,14 @@
 import { mountWorld, getActiveWorldController } from './world-preview';
 import { createPlaceholderTurnRequest } from './sim-state';
 import { renderRealLifeSummaryFallback } from './fallback';
-import { buildPlaybackPlan, PlaybackValidationError } from './playback';
-import { MOCK_VISIT_PLAYBACK, MOCK_TURN_ID } from './mock-playback';
+import { buildPlaybackPlan, PlaybackValidationError, type PlaybackInput } from './playback';
+import {
+  MOCK_BILLS_DUE_TURN_NUMBER,
+  MOCK_CLOSED_VISIT_PLAYBACK,
+  MOCK_TURN_ID,
+  MOCK_TURN_NUMBER,
+  MOCK_VISIT_PLAYBACK,
+} from './mock-playback';
 
 const root = document.getElementById('world-dev-root');
 if (root) {
@@ -87,10 +93,41 @@ function mountPlaybackPanel(container: HTMLElement): void {
     'box-sizing:border-box;padding:8px 16px;border:none;border-radius:8px;' +
     'font:600 14px/1 Inter, system-ui, sans-serif;cursor:pointer;';
 
-  const playButton = document.createElement('button');
-  playButton.textContent = 'Play day';
-  playButton.setAttribute('data-play-day', '');
-  playButton.style.cssText = buttonStyle + 'background:#2563eb;color:#ffffff;';
+  /** Labelled mock day variants (BU6 AC 7): open, closed, and a bills-due turn. */
+  const dayVariants: Array<{
+    label: string;
+    attr: string;
+    primary: boolean;
+    input: PlaybackInput;
+  }> = [
+    {
+      label: 'Play day',
+      attr: 'data-play-day',
+      primary: true,
+      input: { turnId: MOCK_TURN_ID, turnNumber: MOCK_TURN_NUMBER, visitPlayback: [...MOCK_VISIT_PLAYBACK] },
+    },
+    {
+      label: 'Play closed day',
+      attr: 'data-play-closed-day',
+      primary: false,
+      input: { turnId: MOCK_TURN_ID, visitPlayback: [...MOCK_CLOSED_VISIT_PLAYBACK] },
+    },
+    {
+      label: 'Play bills-due day',
+      attr: 'data-play-bills-due-day',
+      primary: false,
+      input: { turnId: MOCK_TURN_ID, turnNumber: MOCK_BILLS_DUE_TURN_NUMBER, visitPlayback: [...MOCK_VISIT_PLAYBACK] },
+    },
+  ];
+
+  const playButtons = dayVariants.map((variant) => {
+    const button = document.createElement('button');
+    button.textContent = variant.label;
+    button.setAttribute(variant.attr, '');
+    button.style.cssText =
+      buttonStyle + (variant.primary ? 'background:#2563eb;color:#ffffff;' : 'background:#e2e8f0;color:#172033;');
+    return button;
+  });
 
   const speedOne = document.createElement('button');
   speedOne.textContent = '1x';
@@ -113,7 +150,7 @@ function mountPlaybackPanel(container: HTMLElement): void {
   status.textContent = 'Mock day not played yet.';
   status.style.cssText = 'color:#596579;font-size:13px;';
 
-  controls.append(playButton, speedOne, speedTwo, skipButton, status);
+  controls.append(...playButtons, speedOne, speedTwo, skipButton, status);
   section.append(title, blurb, controls);
   container.append(section);
 
@@ -128,7 +165,7 @@ function mountPlaybackPanel(container: HTMLElement): void {
   }
 
   function setControlsPlaying(playing: boolean): void {
-    playButton.disabled = playing;
+    for (const button of playButtons) button.disabled = playing;
     skipButton.disabled = !playing;
   }
 
@@ -139,7 +176,7 @@ function mountPlaybackPanel(container: HTMLElement): void {
     setControlsPlaying(false);
   }
 
-  async function playDay(): Promise<void> {
+  async function playDay(variant: (typeof dayVariants)[number]): Promise<void> {
     // BU6 AC 8: reduced-motion users get the summary instead of animation.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       showFallback('Reduced motion is on: the animated day playback is replaced by the summary.');
@@ -151,7 +188,7 @@ function mountPlaybackPanel(container: HTMLElement): void {
       return;
     }
     try {
-      const plan = buildPlaybackPlan({ turnId: MOCK_TURN_ID, visitPlayback: [...MOCK_VISIT_PLAYBACK] });
+      const plan = buildPlaybackPlan({ ...variant.input });
       setControlsPlaying(true);
       status.textContent = 'Playing the mock day…';
       const playback = controller.runDayPlayback(plan);
@@ -176,7 +213,9 @@ function mountPlaybackPanel(container: HTMLElement): void {
     }
   }
 
-  playButton.addEventListener('click', () => void playDay());
+  dayVariants.forEach((variant, index) => {
+    playButtons[index].addEventListener('click', () => void playDay(variant));
+  });
   speedOne.addEventListener('click', () => setSpeedButtons(1));
   speedTwo.addEventListener('click', () => setSpeedButtons(2));
   skipButton.addEventListener('click', () => handle?.skip());

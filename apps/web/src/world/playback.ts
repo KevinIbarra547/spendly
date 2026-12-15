@@ -16,6 +16,8 @@ import {
 } from '@spendly/contracts';
 import type { VisitPlaybackItem } from '@spendly/contracts';
 
+import { deriveShopOpenState, isBillsDueTurn, type ShopOpenState } from './shop-state';
+
 /** A.22 value unions, inferred from the contract's Zod enum schemas — no mirrored literal lists. */
 export type ConsumerReasonCode = (typeof ConsumerReasonCode)['options'][number];
 export type CustomerArchetype = (typeof CustomerArchetype)['options'][number];
@@ -24,6 +26,12 @@ export type { VisitPlaybackItem };
 /** What the playback machine consumes: one completed turn (mock today, engine later). */
 export interface PlaybackInput {
   turnId: string;
+  /**
+   * The engine's turn number (A.22 `AdvanceTurnResponse.turnNumber`), when
+   * the caller has it. Optional so the mock day can omit it; required for
+   * the bills-due moment to ever show (BU6 AC 7).
+   */
+  turnNumber?: number;
   visitPlayback: VisitPlaybackItem[];
 }
 
@@ -97,9 +105,15 @@ export interface VisitorPlan {
 /** The complete deterministic playback of one day. */
 export interface PlaybackPlan {
   turnId: string;
+  /** The engine's turn number, when the input supplied one. */
+  turnNumber: number | null;
   visitors: VisitorPlan[];
   /** Total duration in seconds at 1x — always at most 20 (BU6 AC 2). */
   totalDuration: number;
+  /** Shop open/closed for this day, derived from the engine's reason codes (BU6 AC 7). */
+  shopState: ShopOpenState;
+  /** Whether this turn carries the bills-due moment (BU6 AC 7: turns 30, 60, 90). */
+  billsDue: boolean;
 }
 
 /** Deterministic string hash (FNV-1a) for the variety seed. */
@@ -143,6 +157,12 @@ export function makeVisitorVariety(turnId: string, visitorIndex: number): Visito
 export function validatePlaybackInput(input: PlaybackInput): VisitPlaybackItem[] {
   if (typeof input.turnId !== 'string' || input.turnId.length === 0) {
     throw new PlaybackValidationError('Playback input has no turnId');
+  }
+  if (
+    input.turnNumber !== undefined &&
+    (!Number.isInteger(input.turnNumber) || input.turnNumber < 1)
+  ) {
+    throw new PlaybackValidationError(`Malformed turnNumber: ${JSON.stringify(input.turnNumber)}`);
   }
   if (!Array.isArray(input.visitPlayback) || input.visitPlayback.length === 0) {
     throw new PlaybackValidationError('Playback input has an empty visitPlayback list');
@@ -255,5 +275,14 @@ export function buildPlaybackPlan(input: PlaybackInput): PlaybackPlan {
   }
 
   const totalDuration = plans.reduce((max, plan) => Math.max(max, plan.doneAt), 0);
-  return { turnId: input.turnId, visitors: plans, totalDuration };
+  return {
+    turnId: input.turnId,
+    turnNumber: input.turnNumber ?? null,
+    visitors: plans,
+    totalDuration,
+    // Shop state derives from the engine's reason codes and turn number only
+    // (BU6 AC 7) — the machine computes no business decisions itself.
+    shopState: deriveShopOpenState(items),
+    billsDue: isBillsDueTurn(input.turnNumber),
+  };
 }
