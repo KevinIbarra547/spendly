@@ -50,10 +50,10 @@ export function renderShell(root: HTMLElement): void {
 
         <div class="inline-flex flex-wrap items-center gap-2 text-sm">
           <span class="inline-flex items-center gap-1 rounded-control border border-border px-2 py-1">
-            Wallet: <strong>—</strong> <em class="text-muted not-italic">(Mock)</em>
+            Wallet: <strong id="header-wallet">—</strong> <em class="text-muted not-italic">(Mock)</em>
           </span>
           <span class="inline-flex items-center gap-1 rounded-control border border-border px-2 py-1">
-            Day: <strong>—</strong> <em class="text-muted not-italic">(Mock)</em>
+            Day: <strong id="header-day">—</strong> <em class="text-muted not-italic">(Mock)</em>
           </span>
         </div>
 
