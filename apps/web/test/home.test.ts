@@ -28,7 +28,30 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+/** The section's accessible name, resolved from aria-labelledby (review feedback on #119). */
+function accessibleName(el: HTMLElement): string | null {
+  const id = el.getAttribute('aria-labelledby');
+  return id ? (document.getElementById(id)?.textContent ?? null) : null;
+}
+
 describe('Home screen', () => {
+  it.each(['loading', 'error', 'success', 'empty'] as const)(
+    'the Home section is still named "Home" in the %s state',
+    async (scenario) => {
+      await mount(scenario);
+      expect(accessibleName(section)).toBe('Home');
+      expect(section.querySelectorAll('#view-home')).toHaveLength(1);
+    },
+  );
+
+  it('keeps the name after Retry moves from error to success', async () => {
+    await mount('error');
+    section.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(accessibleName(section)).toBe('Home');
+    expect(section.querySelectorAll('#view-home')).toHaveLength(1);
+  });
+
   it('shows the loading state first', async () => {
     await mount('loading');
     expect(section.querySelector('[data-status="loading"]')).not.toBeNull();
