@@ -17,6 +17,8 @@ export default defineConfig({
         app: fileURLToPath(new URL('app.html', import.meta.url)),
         engineDev: fileURLToPath(new URL('engine-dev.html', import.meta.url)),
         onboarding: fileURLToPath(new URL('onboarding.html', import.meta.url)),
+        signup: fileURLToPath(new URL('signup.html', import.meta.url)),
+        login: fileURLToPath(new URL('login.html', import.meta.url)),
       },
     },
   },
