@@ -1,7 +1,7 @@
 # Spendly — Product, Technical & Team Operating Specification
 
-**Version:** 2.8.9 — current implementation baseline (v2.8.6 frozen baseline + team decisions 18–28, changed through A.24 change control)  
-**Prepared:** December 10, 2026 (v2.8.9 golden-fixture F27 correction; v2.8.8 dev-only turn trace contract; v2.8.7 role, World Simulation, Stocks display, harness and hosting decisions; no application runtime is claimed)  
+**Version:** 2.8.10 — current implementation baseline (v2.8.6 frozen baseline + team decisions 18–28, changed through A.24 change control)  
+**Prepared:** December 31, 2026 (v2.8.10 Stretch L4 Engine Formula Lab proposal; v2.8.9 golden-fixture F27 correction; v2.8.8 dev-only turn trace contract; v2.8.7 role, World Simulation, Stocks display, harness and hosting decisions; no application runtime is claimed)  
 **Product source of truth:** *Spendly Merged Spec v1*, November 6, 2026; Ethan’s Consumer Agents prompt is a V2.8 design proposal reconciled in Appendix A.26  
 **Team decisions incorporated:** decisions confirmed in the team conversation through November 19, 2026  
 **Repository:** https://github.com/KevinIbarra547/spendly — GitHub usernames: Kevin `KevinIbarra547`, Ethan `ethan-chang-2028`, Cheyenne `cheyenneminniefee-blip`, Myles `393460-ai`
@@ -78,6 +78,7 @@ This section records the engineering rules introduced in v1.1. It is retained fo
 | D17 | Agent stop rule | If a required parameter, rule, schema, contract, or acceptance criterion is not supplied by the source, team decisions, or the controlling V2.4 baseline, the agent must not choose a silent default. It must stop only the affected task, create an issue naming the gap and owner, and continue on an independent Ready task. V2.4 design defaults are the implementation baseline and must be followed unless changed through a reviewed spec PR. | All four; Myles maintains the process |
 | D18 | Paper-trade execution quote | A paper-trade command executes against the latest valid simulated quote available when the backend accepts the command. Reject the order if no valid quote exists or the quote is stale by the configured market freshness limit. Appendix A.6 sets the update interval to five minutes; a quote older than ten minutes is stale for trade execution. | Ethan |
 | D19 | Lesson 0 starting cash is one-time | The first successful Lesson 0 completion grants the documented $100 starting cash to the player's game wallet exactly once per account. Post it as a tagged ledger entry and store the grant marker in the same database transaction. A retry/replay returns the original completion result and does not issue another $100. This bootstrap grant is separate from Learn points/badges, which never enter the wallet. | Ethan (ledger/idempotency); Kevin (Lesson 0 completion flow) |
+| D20 | Engine Formula Lab (Stretch) | *Proposed, pending Kevin and Ethan:* L4 is a read-only sandbox. It may run shared pure `packages/engine` functions in the browser for sandbox-only values (explicit exception to the A.22 client-math rule), shows F1–F18, F20, F22–F27, the A.6 stock price and M2/M4, shows A.4 event effects, and uses `rng01` with a visible sandbox seed. It never touches live game state and awards nothing. DEFERRED until promoted. | Kevin; Ethan |
 
 ## Big Build clarification
 
@@ -751,6 +752,25 @@ The following features are Green because the merged plan places them in MVP. Add
 - Rewards are once per event type.
 **Entities:** Random event, Lesson, Lesson reward. **Formulas:** F5, F8. **Dependencies:** Simulated market, Learn system.
 
+### L4. Engine Formula Lab — 🟠 Stretch
+
+**Owner:** Kevin (screen). **Support:** Ethan (shared pure engine functions and sandbox runner). **Status:** Stretch, not MVP. Proposed in v2.8.10 (task card #57); the three decisions marked *Proposed* below need Kevin's and Ethan's approval before any implementation card (#58 engine, #59 screen) starts. Nothing here may be built before Phase 7 and the team's approval to promote it (A.24 DEFERRED).  
+**Description:** A read-only Learn area where a student can see how the engine's formulas work and run a practice business in a sandbox.  
+**User story:** As a player, I can try a formula with my own example numbers, or run a practice business for a few weeks, and see why each result happened, without touching my real game.  
+**Acceptance criteria:**
+- **Single-formula mode:** for each listed formula the lab shows the typeset formula, labelled example inputs, a live result and a worked sum that shows each step. Where the spec gives test cases, the lab shows whether the result matches them.
+- **Combined-simulation mode:** the player picks a business from the A.2 catalog, a selling price, a restock rule, a savings jar, a personal loan and a paper trade, then runs **7 to 90 simulated days** in a sandbox business. Each day runs the exact nine-stage turn order in Core game rules. The lab shows wallet and jar over time, month-end Money Reports (every 30th turn) and a day-by-day log.
+- **Read-only, like A.25.1 item 3.** The lab can never read or change `Wallet`, `LedgerEntry`, `Business`, `InventoryLot`, `Loan`, `SavingsJar`, `StockAccount`, `StockHolding`, `StockTrade` or live `GameTurn` state. It awards no points, badges or cash (A.25.1 item 4 applies), and nothing from a sandbox run is saved as a game turn, ledger entry or `LabAttempt`.
+- The lab sends no request that changes game state. Every sandbox value is labelled "Sandbox example, not your game".
+- The lab shows the A.25.1 item 7 notice: these are Spendly defaults, not advice or forecasts for real money.
+- It works on both play paths (look only) and at phone widths with no sideways scrolling.
+- **Where the math runs — *Proposed*:** shared pure functions from `packages/engine`, run in the browser. This is an explicit exception to the A.22 rule that the client never calculates game money, and it applies only to sandbox values that can never reach the wallet, ledger or any saved state. The functions must be the same code the server uses, so the lab can never disagree with the game. A server sandbox endpoint is the alternative if the team rejects the exception.
+- **Which formulas students see — *Proposed*:** F1–F18, F20 and F22–F27, the A.6 simulated stock price, and the M2 (budgeting) and M4 (savings jar) lesson calculations. Left out: F19 (AI cost budget, internal) and the Stretch resident M-series, until separately approved.
+- **Event effects — *Proposed*:** the combined simulation shows the A.4 event-card effects (not only the event roll), because stage (1) and (3) of the turn order depend on them.
+- **Example inputs and randomness:** example-only inputs such as CPI and interest-rate values are labelled "Example value". Sandbox random draws use `rng01` (A.14.1) with a sandbox seed shown to the player, so the same seed gives the same run and never reuses a live game seed.
+
+**Entities:** Formula, Sandbox run (not stored). **Formulas:** F1–F18, F20, F22–F27, A.6. **Dependencies:** Learn screens (Phase 4), shared pure engine functions and sandbox turn runner (#58). **No formula, money value or golden fixture changes.**
+
 ## Stocks
 
 ### S1. Simulated market and paper-trading account — 🟢
@@ -894,6 +914,7 @@ These are not required to complete the Green MVP. They may be built only when th
 | High-yield, demand-based savings rates | Ethan | MVP uses basic/locked jars with fixed rates |
 | News ticker | Kevin (screen); Myles (research) | Marked Stretch |
 | Dividends | Ethan | Marked Stretch |
+| Engine Formula Lab (L4) | Kevin (screen); Ethan (shared engine functions) | Read-only sandbox for formulas and a combined simulation; needs approval of the where-the-math-runs, formula-list and event-effects decisions |
 | What-if tools and projections | Ethan (math); Kevin (screen) | Marked Stretch; no projection formula is in the source |
 | Real payments / Stripe | Kevin | Real payments are Stretch; MVP uses mock checkout |
 | Hiring and Team tab | Ethan | Marked Stretch |
@@ -2654,7 +2675,7 @@ Additional constraints: `epsilon` and `relationship_score` use PostgreSQL `NUMER
 
 ## A.12 API contract baseline
 
-- API prefix: `/api/v1`. JSON request and response bodies. All timestamps are ISO-8601 UTC. All money values in API payloads are integer cents with a companion display currency code `USD`; client must not calculate game money.
+- API prefix: `/api/v1`. JSON request and response bodies. All timestamps are ISO-8601 UTC. All money values in API payloads are integer cents with a companion display currency code `USD`; client must not calculate game money (the Stretch L4 Formula Lab's sandbox-only values are the one proposed exception, see L4 and D20).
 - Common success envelope: `{ "data": ..., "requestId": "..." }`.
 - Common error envelope: `{ "error": { "code": "STABLE_MACHINE_CODE", "message": "Player-safe message", "fieldErrors": {} }, "requestId": "..." }`.
 - Use HTTP 400 for invalid shape, 401 for unauthenticated, 403 for forbidden/locked, 404 for absent resource, 409 for stale version/idempotency conflict/insufficient resource conflict, 422 for domain validation, 429 for cap/rate limit, and 503 for service/queue unavailable. Never return stack traces or secrets to the client.
@@ -2919,7 +2940,7 @@ This baseline gives Kevin and Cheyenne implementation constraints while leaving 
 - Spacing uses a 4px base scale: 4, 8, 12, 16, 24, 32, 40, 48px. Common card radius is 12px; button/input radius 8px. Controls have a minimum 44px target height. Body text default 16px, compact metadata minimum 12px.
 - Typography uses a self-hosted or system sans-serif stack; do not require a third-party font network request for first render. Use semantic headings, visible focus indicators, keyboard-operable navigation, labelled inputs, and AA contrast for text and controls. Never convey success/error by color alone.
 - Every async screen has loading, empty, error/retry and success states. Mutation buttons disable during an in-flight idempotent request and re-enable after success/failure. Show the backend `requestId` in a support/details affordance for errors.
-- All user-facing money values are formatted from integer cents returned by the backend using `Intl.NumberFormat('en-US', { style:'currency', currency:'USD' })`; the browser never calculates a financial result.
+- All user-facing money values are formatted from integer cents returned by the backend using `Intl.NumberFormat('en-US', { style:'currency', currency:'USD' })`; the browser never calculates a financial result (except the sandbox-only values of the Stretch L4 Formula Lab, see L4 and D20).
 
 ### Real-life and Game visual paths
 
@@ -3570,6 +3591,7 @@ Every change PR must update all affected references: feature requirement, CRUD r
 5. Lab attempts may be repeated without a limit. Each attempt stores `fixture_version`, `content_version`, submitted actions, pass/fail, result summary, and UTC timestamp. A new lab version preserves old attempt history.
 6. The deterministic fixture is versioned and the same lab/fixture/content version produces the same expected result. Changing a fixture requires a reviewed spec/content PR and updated tests.
 7. Lab content must distinguish a Spendly game rule from a real-world educational concept. Game APRs, taxes, prices, discounts, market shocks, and simulated stock prices are Spendly defaults, not recommendations or forecasts for real money.
+8. The Stretch L4 Engine Formula Lab is not one of the nine MVP labs. It follows items 3, 4 and 7 (read-only, no rewards, game rule versus real world), and it stores no `LabAttempt`.
 
 ## A.25.2 Learning-lab API contract
 
@@ -3910,6 +3932,7 @@ The implementation decisions D1–D19 and formulas F1–F27 are retained for tra
 | 2026-11-19 | Ethan | v2.8.8 via A.24 change control (task #8): added the dev-only `TurnTraceResponse` contract and `GET /dev/turns/{turnId}/trace` (A.12, A.22), the `DEV_TOOLS` variable (A.16), the BU4 visibility exception and team decision 27. No formula, money value, schema table or golden-fixture change. |
 | 2026-12-07 | Kevin (product owner) | A.18 design token correction via A.24 change control (task #46): Real-life success color `#16845B` → `#168159` (2% darker) so success text passes WCAG AA 4.5:1 on the canvas `#F5F7FA` (was 4.36:1, now 4.53:1). Implemented in `apps/web/src/theme.css`. No formula, money value, schema table, API contract or golden-fixture change. |
 | 2026-12-10 | Ethan | v2.8.9 via A.24 change control (task #73, team decision 28): corrected the golden reference script's F27 epsilon update to use each visitor's own multipliers and `P_buy`. A.26 §11.2 before → after: Sticker Shop 64 units/$166.80 → 63/$165.10; Graphic Design Studio 60/$508.00 → 61/$514.80; Pet Sitting 48/$343.50 → 47/$339.78; other 15 rows unchanged. `simulation_version` stays `2.8.3` (pre-launch exception, A.14). No formula text, money value, schema table or API contract change. |
+| 2026-12-31 | Kevin (product owner) | v2.8.10 via A.24 change control (task #57): added Stretch feature L4 Engine Formula Lab (Learn), the Stretch-list row, adopted decision D20 (proposed, pending Kevin and Ethan), and cross-references in the A.22 client-math rules and A.25.1 item 8. No formula, money value, simulation version or golden fixture changed; the golden fixture output is unchanged. |
 
 # Appendix A.27 — Claude v2.8.3 audit reconciliation register
 
